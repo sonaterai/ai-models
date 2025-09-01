@@ -1,0 +1,320 @@
+{
+  "createdAt": "2025-08-19T11:49:55.883Z",
+  "updatedAt": "2025-08-28T12:43:11.000Z",
+  "id": "LnPpCYWL4TVXXAmk",
+  "name": "AIM-Video Wrapper Video Gen n amount ( API + STORE )",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "prompt"
+            },
+            {
+              "name": "path"
+            },
+            {
+              "name": "batchId"
+            },
+            {
+              "name": "idVideo"
+            },
+            {
+              "name": "text_voice_soft"
+            },
+            {
+              "name": "text_voice_hot"
+            },
+            {
+              "name": "hasVoice",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -944,
+        -176
+      ],
+      "id": "9694efec-d9c7-4532-a2c3-7e7f9c0ca5b0",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -384,
+        -176
+      ],
+      "id": "4e1d73c2-4cbb-4876-95d8-5d233d7b7c83",
+      "name": "Loop-Gen-Video"
+    },
+    {
+      "parameters": {
+        "jsCode": "const n_videos = $env.CONFIG_BATCH_VIDEOS;\n\nconst arr = Array.from({ length: n_videos }, (_, i) => `gen-${i + 1}`);\n\nreturn [{ json: { data: arr } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -752,
+        -176
+      ],
+      "id": "326d1909-b683-414b-b566-fc155b6460b7",
+      "name": "Amount Gen per Videos"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -176
+      ],
+      "id": "e9d68e45-c2a9-4489-9b0d-9812c6ef7aa0",
+      "name": "For Amount Video"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "pwQbDPY4154dOoNl",
+          "mode": "list",
+          "cachedResultName": "AIM-Video Wrapper base Video ( API + UPSCALE  + Store )"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "={{ $('When Executed by Another Workflow').item.json.path }}",
+            "prompt": "={{ $('When Executed by Another Workflow').item.json.prompt }}",
+            "batchId": "={{ $('When Executed by Another Workflow').item.json.batchId }}",
+            "idVideo": "={{ $('When Executed by Another Workflow').item.json.idVideo }}",
+            "data": "={{ $('Loop-Gen-Video').item.json.data }}",
+            "indexVideo": "={{ $json.data }}",
+            "hasVoice": "={{ $('When Executed by Another Workflow').item.json.hasVoice }}",
+            "text_voice_soft": "={{ $('When Executed by Another Workflow').item.json.text_voice_soft }}",
+            "text_voice_hot": "={{ $('When Executed by Another Workflow').item.json.text_voice_hot }}"
+          },
+          "matchingColumns": [
+            "path",
+            "prompt",
+            "batchId",
+            "idVideo",
+            "driveDirID",
+            "data"
+          ],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "idVideo",
+              "displayName": "idVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "driveDirID",
+              "displayName": "driveDirID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hasVoice",
+              "displayName": "hasVoice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            },
+            {
+              "id": "text_voice_soft",
+              "displayName": "text_voice_soft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "text_voice_hot",
+              "displayName": "text_voice_hot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "indexVideo",
+              "displayName": "indexVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        -160
+      ],
+      "name": "Call Wrapper base Video ( API + UPSCALE  + Store )",
+      "id": "bd20f77c-b495-4934-9a25-421818aeb61f"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Amount Gen per Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Amount Gen per Videos": {
+      "main": [
+        [
+          {
+            "node": "For Amount Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "For Amount Video": {
+      "main": [
+        [
+          {
+            "node": "Loop-Gen-Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop-Gen-Video": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Call Wrapper base Video ( API + UPSCALE  + Store )",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Wrapper base Video ( API + UPSCALE  + Store )": {
+      "main": [
+        [
+          {
+            "node": "Loop-Gen-Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "path": "/images/assets/test-video.png",
+          "batchId": "test-social",
+          "idVideo": "17-56330894509082-02-final",
+          "prompt": "water to lava",
+          "indexVideo": "0",
+          "text_voice_soft": "SOFT BABY! If your eyes lingered on me longer than a heartbeat, you’ve already admitted it. Curiosity’s dangerous… maybe you should follow and figure out why you can’t pull away.",
+          "text_voice_hot": "HOT BABY! If your eyes lingered on me longer than a heartbeat, you’ve already admitted it. Curiosity’s dangerous… maybe you should follow and figure out why you can’t pull away.",
+          "hasVoice": true
+        }
+      }
+    ]
+  },
+  "versionId": "08e4f49c-e6eb-46a4-a108-b58354d78b2a",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-19T11:49:55.893Z",
+      "updatedAt": "2025-08-19T11:49:55.893Z",
+      "role": "workflow:owner",
+      "workflowId": "LnPpCYWL4TVXXAmk",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

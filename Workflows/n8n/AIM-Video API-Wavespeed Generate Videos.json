@@ -1,0 +1,681 @@
+{
+  "createdAt": "2025-08-19T10:30:04.221Z",
+  "updatedAt": "2025-09-01T11:51:54.000Z",
+  "id": "r2nVJXfezt4rRMvx",
+  "name": "AIM-Video API-Wavespeed Generate Videos",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2880,
+        128
+      ],
+      "id": "18049a60-c97d-481f-994c-8e9eb8d86eaa",
+      "name": "Wait1",
+      "webhookId": "7d0ab0bd-14fb-4ff5-a0c6-c8c9162621c1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "78a5d260-30ea-4c98-b4b8-448a66dd2bae",
+              "leftValue": "={{ $('Pooling video1').item.json.data.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        16
+      ],
+      "id": "6a008186-0265-4ccc-9239-7da5e7f8fc40",
+      "name": "isERROR"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Error gen video"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        -288
+      ],
+      "id": "f2f77d77-678b-4fa6-ae31-ddd3e7966627",
+      "name": "Stop and Error2"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -80
+      ],
+      "id": "c9080d8b-f67a-4fee-a12d-ecf208e2b610",
+      "name": "Wait",
+      "webhookId": "3c28f637-43d2-4563-a1ae-40b12976662a"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Start Generation API').item.json.data.urls.get }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1984,
+        -48
+      ],
+      "id": "d6bf711f-6665-4e53-8f67-e90263371cbd",
+      "name": "Pooling video1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "v2gWnhmXvUXe0bif",
+          "name": "Wavespeed"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bf2da7e6-ecb8-4f08-bf0f-e96ef12a16d3",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2144,
+        -48
+      ],
+      "id": "51c846f8-74d7-4a40-8cf4-37919062b5da",
+      "name": "is Success"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a14a3b2-8e57-4029-b3d1-a3fdc7eb361c",
+              "name": "videoUuid",
+              "value": "={{ $json.data.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1632,
+        -80
+      ],
+      "id": "d95bc7f8-aadd-4e4c-baca-362970c35680",
+      "name": "Set Video UUID"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        -288
+      ],
+      "id": "663ec2b0-5bba-452d-95d1-d9ce65d51b66",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Start').item.json.path }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        -288
+      ],
+      "id": "f8fc60d5-823c-4e51-97a5-db32d3c63456",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.wavespeed.ai/api/v3/bytedance/seedance-v1-pro-i2v-1080p",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=  {\n    \"camera_fixed\": false,\n    \"duration\": 10,\n    \"image\": \"{{ $json.data }}\",\n    \"prompt\": \"{{ $('Start').item.json.prompt }}\",\n    \"seed\": -1\n  }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1936,
+        -288
+      ],
+      "id": "933ee1f8-d402-4fc5-a594-4d19c60a4167",
+      "name": "Start Generation API",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "v2gWnhmXvUXe0bif",
+          "name": "Wavespeed"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d92cc42-c81c-4853-95ef-6b7fe58dc611",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "=failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2144,
+        -288
+      ],
+      "id": "1dd69fea-3463-473f-8f70-d47725e8fd3e",
+      "name": "hasError"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "path",
+              "type": "any"
+            },
+            {
+              "name": "prompt",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "1c63d020-c060-4dfb-9e13-c2615d8c52b1",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        1360,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9a9f74a-89fa-44f4-95ed-a3b6c593a34c",
+              "name": "url_video",
+              "value": "={{ $json.data.outputs }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4160,
+        208
+      ],
+      "id": "bb84e956-d489-4062-9b96-96788946e6a9",
+      "name": "Return url video"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/tmp/{{ $json.data.id}}.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        -128
+      ],
+      "id": "12116ba8-1bd6-45a3-bb35-9afad087d068",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.outputs[0] }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        -128
+      ],
+      "id": "637e2617-a007-486b-854b-b7887545232b",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "ai-models-temp-files",
+        "fileName": "={{ $('Edit Fields').item.json.filepath }}-clean.mp4",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        4176,
+        -48
+      ],
+      "id": "db6ff498-8740-453c-a51e-28bd57a901ca",
+      "name": "Upload a file1",
+      "credentials": {
+        "s3": {
+          "id": "OsRUKLFNwa2j1mA2",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f157ba4b-e44f-4b35-a7a7-6dc7d66546d2",
+              "name": "url_voice",
+              "value": "=https://f005.backblazeb2.com/file/ai-models-temp-files/{{ $('Edit Fields').item.json.filepath }}-clean.mp4",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4688,
+        -48
+      ],
+      "id": "36939a94-f01f-4516-9662-641647d637f3",
+      "name": "getUrlVoice"
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -i \"{{ $('Edit Fields').item.json.filepath }}.mp4\" \\\n  -vf \"trim=start_frame=10,setpts=PTS-STARTPTS\" \\\n  -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \\\n  \"{{ $('Edit Fields').item.json.filepath }}-clean.mp4\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3504,
+        -112
+      ],
+      "id": "dfcebe14-9ccb-4139-8d8d-71445bdc86ac",
+      "name": "Clean Video"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "498f25c0-49ae-4530-aa4f-9001da4b09ae",
+              "name": "filepath",
+              "value": "=/images/output/tmp/{{ $json.data.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        -112
+      ],
+      "id": "a35ca279-40c1-42dd-bfcb-f72005c822b0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Edit Fields').item.json.filepath }}-clean.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        3968,
+        -48
+      ],
+      "id": "63e00a0b-2612-4624-b3ac-319d81e1deaf",
+      "name": "Read/Write Files from Disk3"
+    },
+    {
+      "parameters": {
+        "command": "=rm {{ $('Edit Fields').item.json.filepath }}*"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        4400,
+        -48
+      ],
+      "id": "eb0f4bde-1400-43d8-aeac-6d412e59e85d",
+      "name": "delete temps files"
+    }
+  ],
+  "connections": {
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Start Generation API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Pooling video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pooling video1": {
+      "main": [
+        [
+          {
+            "node": "is Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "is Success": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "isERROR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Pooling video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "isERROR": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Generation API": {
+      "main": [
+        [
+          {
+            "node": "hasError",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hasError": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Video UUID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Video UUID": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file1": {
+      "main": [
+        [
+          {
+            "node": "delete temps files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Video": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Clean Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk3": {
+      "main": [
+        [
+          {
+            "node": "Upload a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delete temps files": {
+      "main": [
+        [
+          {
+            "node": "getUrlVoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "Start": [
+      {
+        "json": {
+          "path": "/images/assets/test-video.png",
+          "prompt": "the water transform into lava"
+        }
+      }
+    ]
+  },
+  "versionId": "0a4d593c-5d47-4561-b5f9-e7c2976e950a",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-19T10:30:04.227Z",
+      "updatedAt": "2025-08-19T10:30:04.227Z",
+      "role": "workflow:owner",
+      "workflowId": "r2nVJXfezt4rRMvx",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

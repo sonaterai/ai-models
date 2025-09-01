@@ -1,0 +1,822 @@
+{
+  "createdAt": "2025-08-16T09:52:30.314Z",
+  "updatedAt": "2025-08-28T12:02:27.000Z",
+  "id": "7hBm1bTIkYlykEwc",
+  "name": "AIM Get Prompt for Video",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "systemprompt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        528,
+        224
+      ],
+      "id": "d428d810-f4f0-476d-9d0e-4339671fbc5c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "softMode",
+              "type": "boolean"
+            },
+            {
+              "name": "days"
+            },
+            {
+              "name": "batchId"
+            },
+            {
+              "name": "textTalks",
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        224
+      ],
+      "id": "29bd8c82-12ea-470c-8de4-b6fa46256ea7",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "af913f6d-362c-4c57-9039-87fca0284195",
+              "leftValue": "={{ $('When Executed by Another Workflow').item.json.softMode }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        224
+      ],
+      "id": "b32a9404-299a-4150-b874-05419fe5f22c",
+      "name": "is Soft Mode ?"
+    },
+    {
+      "parameters": {
+        "errorMessage": "No Video Generation in none Soft"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        176,
+        448
+      ],
+      "id": "e1184cd3-dead-4321-9a8f-7e4ac0d9e387",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "command": "=echo \"[\"$(ls /images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/*.png | awk -F'/' '{\n  fname=$NF\n  n=split(fname,a,\"-\")\n  idx=\"\"\n  for(i=1;i<n;i++){ idx = (idx==\"\" ? a[i] : idx\"-\"a[i]) }\n  print \"{\\\"index\\\":\\\"\"idx\"\\\",\\\"path\\\":\\\"\"$0\"\\\"}\"\n}' | paste -sd \",\" -)\"]\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        672,
+        224
+      ],
+      "id": "894c3879-f50e-4bd0-af38-0fb7460ab16d",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "07fcbdf7-ea80-4028-9747-339c1d8f0847",
+              "name": "images",
+              "value": "={{ $json.stdout }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        224
+      ],
+      "id": "5629364b-18fe-484b-bbf4-e68970490a0e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "images",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        992,
+        224
+      ],
+      "id": "d1ab37c2-7935-4f97-a2a5-b7cc375508ab",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1264,
+        224
+      ],
+      "id": "c8fe8ff8-e393-49f9-be11-3fbbe2fb170a",
+      "name": "Loop_step1"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2224,
+        688
+      ],
+      "id": "a68dc3d2-2c71-4f8e-85c7-10bb76175a3d",
+      "name": "Wait1",
+      "webhookId": "a827033a-4aa3-4fdb-a84d-0cc4776c6b05"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2464,
+        288
+      ],
+      "id": "071ad664-1ac5-4422-87d5-de9435e0e544",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Loop_step1').item.json.path }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2304,
+        288
+      ],
+      "id": "5bf9d68c-9814-4f3f-a672-21c6ee073cab",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        0
+      ],
+      "id": "c5ce81de-a283-4779-a541-e2a6ebcb7bdf",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/prompt_video.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        0
+      ],
+      "id": "e6d08ba1-d005-4c2f-abed-08c1c6c02e27",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8c8d4de2-cba2-44cb-8f61-0339ed464603",
+              "name": "historyMotionFile",
+              "value": "=/images/output/final/{{ $json.batchId }}/history-motion.json",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        32
+      ],
+      "id": "9e145fc6-042d-4a4f-8c00-4ad4599320e7",
+      "name": "Set History Motion File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ce3d069-9ccc-4c56-9cb7-e79edac97a2b",
+              "name": "motions",
+              "value": "=[\"JUMP_IN_PLACE\"]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        32
+      ],
+      "id": "26907c07-1e2d-46fc-84c5-9e07ed7018e2",
+      "name": "Empty JSON FILE"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        32
+      ],
+      "id": "735931c0-4bf4-431b-9c66-60175bd998a9",
+      "name": "Convert to File2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"systemInstruction\": {{ JSON.stringify($('Set Dynamic System Inscruction').item.json.systemInstruction) }},\n  \"contents\": [\n    {\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"inline_data\": {\n            \"mime_type\": \"image/png\",\n            \"data\": \"{{ $json.data }}\"\n          }\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\",\n    \"responseSchema\": {\n      \"type\": \"OBJECT\",\n      \"properties\": {\n        \"prompt_video\": { \"type\": \"STRING\" },\n        \"motion\": { \"type\": \"STRING\" }\n      },\n      \"required\": [\"prompt_video\", \"motion\"],\n      \"propertyOrdering\": [\"prompt_video\", \"motion\"]\n    }\n  },\n  \"safetySettings\": [\n    {\n      \"category\": \"HARM_CATEGORY_SEXUALLY_EXPLICIT\",\n      \"threshold\": \"BLOCK_NONE\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1744,
+        496
+      ],
+      "id": "fa3a72ec-b99f-4fa2-a979-7d30981c46d6",
+      "name": "Gemini analyse2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYnQqZKbZwhS1hpt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Set History Motion File').item.json.historyMotionFile }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        288
+      ],
+      "id": "e96dfc35-b688-4d7d-9747-5804a4150b6b",
+      "name": "Read/Write Files from Disk4"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "destinationKey": "motion_array",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        288
+      ],
+      "id": "6495e3e1-3784-4fda-87e0-ea405ed76a10",
+      "name": "get array motion"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2576,
+        496
+      ],
+      "id": "a0a1e50c-3d17-4743-95d2-a9192f0a4cf2",
+      "name": "update json file"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Set History Motion File').item.json.historyMotionFile }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        688
+      ],
+      "id": "ed28d99c-487c-40a2-b14c-abf304e004e5",
+      "name": "Read/Write Files from Disk5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const index = $('Loop_step1').first().json.index;\nconst prompt = JSON.parse(\n  $input.first().json.candidates[0].content.parts[0].text\n).prompt_video;\nconst motion = JSON.parse(\n  $input.first().json.candidates[0].content.parts[0].text\n).motion;\n\nreturn { index, prompt, motion };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1968,
+        496
+      ],
+      "id": "a89b5f60-23a6-4b56-b7af-dae738c732a4",
+      "name": "Code-AI-result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const motions = $('get array motion').first().json.motion_array[0].motions;\n\n// Ajouter la nouvelle action\nmotions.push($input.first().json.motion);\n\nreturn {motions};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        496
+      ],
+      "id": "685523eb-c7d8-4e29-a746-cbdc3d1c916c",
+      "name": "Code-Add-motions"
+    },
+    {
+      "parameters": {
+        "jsCode": "const index = $('Code-AI-result').first().json.index;\nconst prompt = $('Code-AI-result').first().json.prompt;\nconst motion = $('Code-AI-result').first().json.motion;\n\nreturn {index, prompt, motion}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        688
+      ],
+      "id": "1172c01d-c7ce-471e-aa52-d829faeeff15",
+      "name": "Code-clean-Boucle"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Set History Motion File').item.json.historyMotionFile }}",
+        "dataPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        784,
+        32
+      ],
+      "id": "be00803f-38ef-411f-a795-0f32ab32287e",
+      "name": "Read History Motion"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/SystemPrompts/Naya-Generation-Video.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        368,
+        224
+      ],
+      "id": "02f3e251-740c-474c-8577-ecf5fe2d48a6",
+      "name": "SS Prompt Video"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pour chaque item, on cherche dans textTalks l'entrée dont l'index correspond.\n// Si \"tone\" n'est pas fourni, on privilégie \"soft\", puis \"hot\" en fallback.\nconst items = $input.all();\nreturn items.map((item) => {\n  // On récupère le videoId\n  const videoId = $input.first().json.index;\n  \n  // On prend la partie avant le premier \"-\"\n  const idx = Number(videoId.split('-')[0]);\n  \n  const textTalks = $('When Executed by Another Workflow').first().json.textTalks;\n\n  let hasVoice = false;\n  let text_talk_soft = '';\n  let text_talk_hot = '';\n\n  if (Array.isArray(textTalks)) {\n    const found = textTalks.find(t => Number(t.index) === idx);\n\n    if (found) {\n      text_talk_soft = found.soft || '';\n      text_talk_hot = found.hot || '';\n      hasVoice = text_talk_soft !== '' || text_talk_hot !== '';\n    }\n  }\n\n  return {\n    json: {\n      hasVoice,\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        288
+      ],
+      "id": "5c80aea8-9933-4ef8-beda-313eaf313420",
+      "name": "Set HasVoice"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Récupération des données en entrée\nconst systemprompt = $('Extract from File').item.json.systemprompt;\nconst motions = $('get array motion').item.json.motion_array[0].motions;\nconst hasVoice = $('Set HasVoice').item.json.hasVoice;\n\n// Construction de la base\nconst parts = [\n  {\n    text: JSON.stringify(systemprompt)\n  },\n  {\n    text: `Memory — History of motions already produced: ${motions.join(', ')}`\n  }\n];\n\n// Ajout conditionnel si hasVoice est true\nif (hasVoice) {\n  parts.push({\n    text: \"hasVoice: true\"\n  });\n}\n\n// Retourne la structure finale\nreturn {\n  systemInstruction: {\n    parts\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2112,
+        288
+      ],
+      "id": "a29bf205-1724-47a0-b045-ce42b55b9a4d",
+      "name": "Set Dynamic System Inscruction"
+    }
+  ],
+  "connections": {
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "is Soft Mode ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "is Soft Mode ?": {
+      "main": [
+        [
+          {
+            "node": "Set History Motion File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop_step1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop_step1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set HasVoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop_step1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Gemini analyse2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set History Motion File": {
+      "main": [
+        [
+          {
+            "node": "Empty JSON FILE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empty JSON FILE": {
+      "main": [
+        [
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File2": {
+      "main": [
+        [
+          {
+            "node": "Read History Motion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini analyse2": {
+      "main": [
+        [
+          {
+            "node": "Code-AI-result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk4": {
+      "main": [
+        [
+          {
+            "node": "get array motion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get array motion": {
+      "main": [
+        [
+          {
+            "node": "Set Dynamic System Inscruction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update json file": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk5": {
+      "main": [
+        [
+          {
+            "node": "Code-clean-Boucle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code-AI-result": {
+      "main": [
+        [
+          {
+            "node": "Code-Add-motions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code-Add-motions": {
+      "main": [
+        [
+          {
+            "node": "update json file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code-clean-Boucle": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read History Motion": {
+      "main": [
+        [
+          {
+            "node": "SS Prompt Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SS Prompt Video": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set HasVoice": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Dynamic System Inscruction": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "softMode": true,
+          "days": "days:2",
+          "batchId": "24-08-17h11",
+          "textTalks": [
+            {
+              "index": 0,
+              "soft": "Wait, wait, I only have a few seconds to convince you to follow me. If you do it right now, I promise you’ll smile and maybe get a fun surprise later.",
+              "hot": "Stop scrolling. Imagine me whispering in your ear while bouncing with energy. Follow me now, and maybe I'll let you taste that sweet little secret in private DM."
+            },
+            {
+              "index": 1,
+              "soft": "I was just thinking… if you and I were stuck in an elevator, what would we do? Honestly, I’d probably start laughing. What’s the first thing you’d do?",
+              "hot": "Picture this: the doors close, just you and me, trapped together… no distractions. Would you let the silence burn, or would we test who loses control first?"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "versionId": "1bd1bb04-758c-4bc1-85fb-c69556df0f6c",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-16T09:52:30.320Z",
+      "updatedAt": "2025-08-16T09:52:30.320Z",
+      "role": "workflow:owner",
+      "workflowId": "7hBm1bTIkYlykEwc",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

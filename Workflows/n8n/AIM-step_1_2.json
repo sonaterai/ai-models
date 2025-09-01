@@ -1,0 +1,587 @@
+{
+  "createdAt": "2025-07-14T22:32:39.500Z",
+  "updatedAt": "2025-07-16T13:41:01.000Z",
+  "id": "aB5tTblPEdp0JDnA",
+  "name": "AIM-step_1_2",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"contents\": [{\n    \"parts\":[\n        {\n            \"inline_data\": {\n            \"mime_type\":\"image/png\",\n            \"data\": \"{{ $json.data }}\"\n            }\n        },\n        {\"text\": {{ JSON.stringify($json.systemprompt) }}}\n    ]\n    }]\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -352,
+        -160
+      ],
+      "id": "f33e6dc9-9fb5-437c-a4e8-8f3bdb0e3053",
+      "name": "Gemini analyse",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYnQqZKbZwhS1hpt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "seed",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1504,
+        -96
+      ],
+      "id": "dc3f52eb-2e3e-48b8-8d30-9622df34a3c8",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Filename').first().json.filename }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        32
+      ],
+      "id": "03754453-e4b0-4821-b04d-fcd4d58270f1",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c545ac3e-46b8-4d8f-b654-6f464cbed3d4",
+              "name": "filename",
+              "value": "=/images/output/done/{{ $('When Executed by Another Workflow').item.json.seed }}-01-base.png",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1296,
+        -96
+      ],
+      "id": "9dbaf146-77a2-4fd6-b07a-aa75236095bf",
+      "name": "Filename"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "712d4e66-b39a-43b9-b84f-9b8dd9ce55b8",
+              "leftValue": "={{ $json.candidates[0].content.parts[0].text.parseJson().has_bug }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        -160
+      ],
+      "id": "5ea4ab4c-b6d5-4931-a414-36b5b558a7e8",
+      "name": "Image has Bug"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/upscaled/{{ $('When Executed by Another Workflow').first().json.seed }}-02-upscale.png",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        272,
+        -64
+      ],
+      "id": "e5796886-f8ad-4bfe-bafc-05471963b613",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "command": "=mv \"{{ $('Filename').first().json.filename }}\" \"/images/output/bug/{{ $('When Executed by Another Workflow').first().json.seed }}.png\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -256
+      ],
+      "id": "83580668-2b90-4d6e-887e-2b93372b5983",
+      "name": "Move file to bug dir"
+    },
+    {
+      "parameters": {
+        "command": "=echo \"{{ $('Gemini analyse').first().json.candidates[0].content.parts[0].text.parseJson().reason }}\" > \"/images/output/bug/{{ $('When Executed by Another Workflow').first().json.seed }}.txt\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -256
+      ],
+      "id": "a7c8cffb-9a80-4bc6-86df-0f186d5e2033",
+      "name": "Save reason .txt"
+    },
+    {
+      "parameters": {
+        "content": "## TODO \n**Possible timeout sur Comfyui avec plusieurs gens** ",
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        -224
+      ],
+      "id": "8930bcd5-10f8-4bac-9c89-d6f06ec281c2",
+      "name": "Sticky Note1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/SystemPrompts/ImageAnalyzer-AnomalyDetection.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        -224
+      ],
+      "id": "204f6cd5-a14b-4185-8c73-c000b2e66cb7",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -496,
+        -160
+      ],
+      "id": "c138e191-1b3d-4c46-85e5-f5d1f6819516",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "systemprompt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        -224
+      ],
+      "id": "b5667229-20d7-4ab4-804a-b9bf70b087ec",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93eced53-8b76-4c37-98e5-73959cb2fe81",
+              "name": "full_path_comfyui",
+              "value": "=output/{{ $json.subfolder }}/{{ $json.filename }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -768,
+        240
+      ],
+      "id": "03083954-9776-42f4-9f77-770e7067c67e",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "workflow": "={\n  \"12\": {\n    \"inputs\": {\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }}\n    },\n    \"class_type\": \"Seed (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Seed (rgthree)\"\n    }\n  },\n  \"134\": {\n    \"inputs\": {\n      \"Number\": \"3.5\"\n    },\n    \"class_type\": \"Float\",\n    \"_meta\": {\n      \"title\": \"CFG\"\n    }\n  },\n  \"135\": {\n    \"inputs\": {\n      \"Number\": \"30\"\n    },\n    \"class_type\": \"Int\",\n    \"_meta\": {\n      \"title\": \"Steps\"\n    }\n  },\n  \"140\": {\n    \"inputs\": {\n      \"ckpt_name\": \"pornmasterPro_realismILV2VAE.safetensors\"\n    },\n    \"class_type\": \"Checkpoint Loader with Name (Image Saver)\",\n    \"_meta\": {\n      \"title\": \"Checkpoint Loader with Name (Image Saver)\"\n    }\n  },\n  \"142\": {\n    \"inputs\": {\n      \"resolution\": \"704x1344 (0.52)\",\n      \"batch_size\": 1,\n      \"width_override\": 864,\n      \"height_override\": 1536\n    },\n    \"class_type\": \"SDXLEmptyLatentSizePicker+\",\n    \"_meta\": {\n      \"title\": \"🔧 SDXL Empty Latent Size Picker\"\n    }\n  },\n  \"144\": {\n    \"inputs\": {\n      \"vae_name\": \"sdxlVAE_sdxlVAE.safetensors\"\n    },\n    \"class_type\": \"VAELoader\",\n    \"_meta\": {\n      \"title\": \"Charger VAE\"\n    }\n  },\n  \"168\": {\n    \"inputs\": {\n      \"wildcard_text\": \"candid photo, real photo, real life, best quality, amazing quality, realistic skin, highly detailed skin, extremely detailed skin, natural skin texture, best quality, very aesthetic, high quality, detailed, natural lighting, natural shadows, natural contours,dynamic view, light particles,\\n\\n18 year old, beautiful face, instagram model, beautiful face, slender body, skinny\\nskindentation,  \\n<lora:Skin Color_alpha1.0_rank4_noxattn_250steps:-0.2>\\n\\n<lora:Tri_Breasts_for_Illustrious-XL:1.4>\\n(Tri breasts, firm breasts round breasts perky breasts, Tribreasts:1.2),\\n\\n#<lora:Nipple size slider IXL T6_alpha16.0_rank32_full_last:-2>\\n\\n<lora:waist_slider:-0.6>\\n<lora:Hips size slider IXL4_alpha16.0_rank32_full_last:1.2>\\n#(thick thigh,fat thigh, rounded hips, wide hips:1.1)\\n\\n{|\\n(CANDID AMATEUR SELFIE, FORESHORTENING, LOOKING AT VIEWER, HIGH ANGLE, (OUTSTRETCHED ARM):1.2)\\n}\\n\\n(wearing \\na\\n        {\\n        __guana-full-clothes-complete-tenue__\\n        |__guana-full-clothes-crossdressing-outfit__\\n        |__guana-full-clothes-Cute-Outfits__\\n        |__guana-full-clothesRave-Techno-Outfit__\\n        |__guana-full-clothesSport-1__\\n        |__guana-full-clothesSummerParty-Outfit__\\n        |__guana-full-clothesUrban-Chic__\\n        |__guana-full-clothesyoung-Casual-Outfits__\\n        |__guana-full-clothes-pyjamas__\\n        |__guana-full-clothes-stewardess-outfit__\\n        |__guana-full-clothes-sundress__\\n        |__guana-full-trendy-outfit__\\n        |__guana-full-clothes-two-piece__\\n        |__guana-full-clothes-vacation-look__\\n        |__guana-full-clothesLeggings-Outfit__\\n        |__guana-full-clothesSkirt_Dresses__\\n        |__Vision/Clothing-L/Dress-Random__ , { | __Vision/Clothing-L/pantyhose-Random__ }\\n        |__guana-full-clothes-tshirt-styles__ , __guana-main-prompt/clothes-bottom-only__\\n        |__guana-full-clothes-tshirt-styles__ , __guana-main-prompt/clothes-bottom-only__\\n        |__guana-full-clothes-classic-tops__ , __guana-main-prompt/clothes-bottom-only__\\n        |__guana-full-clothes-blouse-styles__ , __guana-main-prompt/clothes-bottom-only__\\n        }\\n\\n:1.35) ,\\n\\n\\n(\\n        {\\n         __guana-pose-simple-Female-Poses__\\n         |__guna-pose-detailed-nightfalljumperpose__\\n         |__guana-poses-detailed-fullback-arch__\\n         |__guana-poses-simple-basic*__\\n         |__guana-poses-detailed-wall__\\n        }\\n\\n:1)\\n\\n(\\n\\nat \\n        {\\n        | __guna-locations-flower-weather-artist__\\n        | __cof-location*__\\n        | __cyberdelia-locations-building__\\n        | __guana-locations-fantasyBackgrounds__\\n        | __guana-locations-forest__\\n        | __guana-location-mountains__\\n        | __guana-location-nature-combination__\\n        | __guana-location-sea__\\n        | __guana-locations-standard__\\n        | __guana-locations-surrealist_movie_landscape__\\n        | __Vision/Background/Amusement-Park__\\n        |__Vision/Background/Bathroom__\\n        |__Vision/Background/Bedroom__\\n        |__Vision/Background/Dining-Room__\\n        |__Vision/Background/Garden__\\n        |__Vision/Background/Kitchen__\\n        |\\n        {\\n        __Vision/Background/Lagoon__ |__Vision/Background/Lake__ |__Vision/Background/Lake-Waterfall__ |__Vision/Background/Waterfall__ \\n        }\\n        |__Vision/Background/Living-Room__\\n        |__Vision/Background/Outside__\\n        |__Vision/Background/Partylocation__\\n        |__Vision/Background/Playroom__\\n        |__Vision/Background/Rooftop__\\n        |__Vision/Background/Rooms__\\n        |__Vision/Background/Veranda__\\n        }\\n\\n:1.2)\\n\\nvery long hair, chestnut hair straight hair, sleek hair, highlights hair,\\n\\n<lora:Pony Realism Slider:2>\\n<lora:amateur_photo_v2:0.7>\\n<lora:pornmaster skin-IL-V1-lora:0.7>\\n(acne, mole, real skin:1)\\n\\n\",\n      \"populated_text\": \"candid photo, real photo, real life, best quality, amazing quality, realistic skin, highly detailed skin, extremely detailed skin, natural skin texture, best quality, very aesthetic, high quality, detailed, natural lighting, natural shadows, natural contours,dynamic view, light particles,\\n\\n18 year old, beautiful face, instagram model, beautiful face, slender body, skinny\\nskindentation,  \\n<lora:Skin Color_alpha1.0_rank4_noxattn_250steps:-0.2>\\n\\n<lora:Tri_Breasts_for_Illustrious-XL:1.4>\\n(Tri breasts, firm breasts round breasts perky breasts, Tribreasts:1.2),\\n \\n<lora:waist_slider:-0.6>\\n<lora:Hips size slider IXL4_alpha16.0_rank32_full_last:1.2> \\n\\n(CANDID AMATEUR SELFIE, FORESHORTENING, LOOKING AT VIEWER, HIGH ANGLE, (OUTSTRETCHED ARM):1.2)\\n\\n\\n(wearing \\na\\n        Crochet-trimmed maxi dress in a bright color\\n        \\n\\n:1.35) ,\\n\\n\\n(\\n        pose sitting with knees together\\n         \\n\\n:1)\\n\\n(\\n\\nat \\n        Classic Study with Leather Wingback Chairs and Antique Desk\\n        \\n\\n:1.2)\\n\\nvery long hair, chestnut hair straight hair, sleek hair, highlights hair,\\n\\n<lora:Pony Realism Slider:2>\\n<lora:amateur_photo_v2:0.7>\\n<lora:pornmaster skin-IL-V1-lora:0.7>\\n(acne, mole, real skin:1)\\n\\n\",\n      \"mode\": \"populate\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"model\": [\n        \"140\",\n        0\n      ],\n      \"clip\": [\n        \"192\",\n        0\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Positive WildcardEncode\"\n    }\n  },\n  \"192\": {\n    \"inputs\": {\n      \"stop_at_clip_layer\": -2,\n      \"clip\": [\n        \"140\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPSetLastLayer\",\n    \"_meta\": {\n      \"title\": \"CLIP Définir Dernière Couche\"\n    }\n  },\n  \"204\": {\n    \"inputs\": {\n      \"seed\": [\n        \"12\",\n        0\n      ],\n      \"steps\": [\n        \"135\",\n        0\n      ],\n      \"cfg\": [\n        \"134\",\n        0\n      ],\n      \"sampler_name\": \"dpmpp_2m_sde\",\n      \"scheduler\": \"karras\",\n      \"denoise\": 1,\n      \"preview_method\": \"none\",\n      \"vae_decode\": \"true\",\n      \"model\": [\n        \"321\",\n        0\n      ],\n      \"positive\": [\n        \"168\",\n        2\n      ],\n      \"negative\": [\n        \"321\",\n        2\n      ],\n      \"latent_image\": [\n        \"142\",\n        0\n      ],\n      \"optional_vae\": [\n        \"140\",\n        2\n      ]\n    },\n    \"class_type\": \"KSampler (Efficient)\",\n    \"_meta\": {\n      \"title\": \"KSampler (Efficient)\"\n    }\n  },\n  \"321\": {\n    \"inputs\": {\n      \"wildcard_text\": \"worst quality, low quality, normal quality, lowres, low details, oversaturated, undersaturated, overexposed, underexposed\\ndeformed, deformed face, low quality, bad quality, worst quality, (drawn, furry, illustration, cartoon, anime, comic:1.5), 3d, cgi, extra fingers, deformed teeth, watermark, logo\\nlow quality, worst quality, blurry, (deformed:1.3), extra fingers, cartoon, 3d, anime, bad anatomy\\nmuscular, abs, muscle, fit,\\nwaves hair, curls hair,\\ntatoo\\nmessy hair,frizzy hair,baby hairs,\\nshiny skin, wet skin, oiled skin,\\n(men,dick,penis)\\nareole,\",\n      \"populated_text\": \"worst quality, low quality, normal quality, lowres, low details, oversaturated, undersaturated, overexposed, underexposed\\ndeformed, deformed face, low quality, bad quality, worst quality, (drawn, furry, illustration, cartoon, anime, comic:1.5), 3d, cgi, extra fingers, deformed teeth, watermark, logo\\nlow quality, worst quality, blurry, (deformed:1.3), extra fingers, cartoon, 3d, anime, bad anatomy\\nmuscular, abs, muscle, fit,\\nwaves hair, curls hair,\\ntatoo\\nmessy hair,frizzy hair,baby hairs,\\nshiny skin, wet skin, oiled skin,\\n(men,dick,penis)\\nareole,\",\n      \"mode\": \"populate\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"model\": [\n        \"168\",\n        0\n      ],\n      \"clip\": [\n        \"168\",\n        1\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Negative WildcardEncode\"\n    }\n  },\n  \"328\": {\n    \"inputs\": {\n      \"any_02\": [\n        \"204\",\n        5\n      ]\n    },\n    \"class_type\": \"Any Switch (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Any Switch (rgthree)\"\n    }\n  },\n  \"360\": {\n    \"inputs\": {\n      \"id\": 204,\n      \"widget_name\": \"scheduler\",\n      \"return_all\": false,\n      \"node_title\": \"\",\n      \"allowed_float_decimals\": 2\n    },\n    \"class_type\": \"WidgetToString\",\n    \"_meta\": {\n      \"title\": \"Get Scheduler Name\"\n    }\n  },\n  \"362\": {\n    \"inputs\": {\n      \"id\": 204,\n      \"widget_name\": \"sampler_name\",\n      \"return_all\": false,\n      \"node_title\": \"\",\n      \"allowed_float_decimals\": 2\n    },\n    \"class_type\": \"WidgetToString\",\n    \"_meta\": {\n      \"title\": \"Get Sampler Name\"\n    }\n  },\n  \"443\": {\n    \"inputs\": {\n      \"filename_prefix\": \"Beta/01-base\",\n      \"images\": [\n        \"328\",\n        0\n      ]\n    },\n    \"class_type\": \"SaveImage\",\n    \"_meta\": {\n      \"title\": \"Enregistrer Image\"\n    }\n  },\n  \"444\": {\n    \"inputs\": {\n      \"text_undefined\": \"candid photo, real photo, real life, best quality, amazing quality, realistic skin, highly detailed skin, extremely detailed skin, natural skin texture, best quality, very aesthetic, high quality, detailed, natural lighting, natural shadows, natural contours,dynamic view, light particles,\\n\\n18 year old, beautiful face, instagram model, beautiful face, slender body, skinny\\nskindentation,  \\n<lora:Skin Color_alpha1.0_rank4_noxattn_250steps:-0.2>\\n\\n<lora:Tri_Breasts_for_Illustrious-XL:1.4>\\n(Tri breasts, firm breasts round breasts perky breasts, Tribreasts:1.2),\\n \\n<lora:waist_slider:-0.6>\\n<lora:Hips size slider IXL4_alpha16.0_rank32_full_last:1.2> \\n\\n(CANDID AMATEUR SELFIE, FORESHORTENING, LOOKING AT VIEWER, HIGH ANGLE, (OUTSTRETCHED ARM):1.2)\\n\\n\\n(wearing \\na\\n        Crochet-trimmed maxi dress in a bright color\\n        \\n\\n:1.35) ,\\n\\n\\n(\\n        pose sitting with knees together\\n         \\n\\n:1)\\n\\n(\\n\\nat \\n        Classic Study with Leather Wingback Chairs and Antique Desk\\n        \\n\\n:1.2)\\n\\nvery long hair, chestnut hair straight hair, sleek hair, highlights hair,\\n\\n<lora:Pony Realism Slider:2>\\n<lora:amateur_photo_v2:0.7>\\n<lora:pornmaster skin-IL-V1-lora:0.7>\\n(acne, mole, real skin:1)\\n\\n\",\n      \"text\": [\n        \"168\",\n        3\n      ]\n    },\n    \"class_type\": \"ShowText|pysssss\",\n    \"_meta\": {\n      \"title\": \"Show Text 🐍\"\n    }\n  }\n}",
+        "outputFormat": "png"
+      },
+      "type": "n8n-nodes-comfyui.comfyui",
+      "typeVersion": 1,
+      "position": [
+        -1072,
+        -96
+      ],
+      "id": "826d16c3-4cff-4583-8384-7e92abc8a327",
+      "name": "ComfyUI_step_",
+      "alwaysOutputData": true,
+      "credentials": {
+        "comfyUIApi": {
+          "id": "smPuzH8AwjK3HQSC",
+          "name": "ComfyUI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflow": "={\n  \"12\": {\n    \"inputs\": {\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }}\n    },\n    \"class_type\": \"Seed (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Seed (rgthree)\"\n    }\n  },\n  \"134\": {\n    \"inputs\": {\n      \"Number\": \"3.5\"\n    },\n    \"class_type\": \"Float\",\n    \"_meta\": {\n      \"title\": \"CFG\"\n    }\n  },\n  \"135\": {\n    \"inputs\": {\n      \"Number\": \"30\"\n    },\n    \"class_type\": \"Int\",\n    \"_meta\": {\n      \"title\": \"Steps\"\n    }\n  },\n  \"140\": {\n    \"inputs\": {\n      \"ckpt_name\": \"pornmasterPro_realismILV2VAE.safetensors\"\n    },\n    \"class_type\": \"Checkpoint Loader with Name (Image Saver)\",\n    \"_meta\": {\n      \"title\": \"Checkpoint Loader with Name (Image Saver)\"\n    }\n  },\n  \"142\": {\n    \"inputs\": {\n      \"resolution\": \"704x1344 (0.52)\",\n      \"batch_size\": 1,\n      \"width_override\": 864,\n      \"height_override\": 1536\n    },\n    \"class_type\": \"SDXLEmptyLatentSizePicker+\",\n    \"_meta\": {\n      \"title\": \"🔧 SDXL Empty Latent Size Picker\"\n    }\n  },\n  \"144\": {\n    \"inputs\": {\n      \"vae_name\": \"sdxlVAE_sdxlVAE.safetensors\"\n    },\n    \"class_type\": \"VAELoader\",\n    \"_meta\": {\n      \"title\": \"Charger VAE\"\n    }\n  },\n  \"168\": {\n    \"inputs\": {\n      \"wildcard_text\": \"candid photo, real photo, real life, best quality, amazing quality, realistic skin, highly detailed skin, extremely detailed skin, natural skin texture, best quality, very aesthetic, high quality, detailed, natural lighting, natural shadows, natural contours,dynamic view, light particles,\\n\\n18 year old, beautiful face, instagram model, beautiful face, slender body, skinny\\nskindentation,  \\n<lora:Skin Color_alpha1.0_rank4_noxattn_250steps:-0.2>\\n\\n<lora:Tri_Breasts_for_Illustrious-XL:1.4>\\n(Tri breasts, firm breasts round breasts perky breasts, Tribreasts:1.2),\\n\\n#<lora:Nipple size slider IXL T6_alpha16.0_rank32_full_last:-2>\\n\\n<lora:waist_slider:-0.6>\\n<lora:Hips size slider IXL4_alpha16.0_rank32_full_last:1.2>\\n#(thick thigh,fat thigh, rounded hips, wide hips:1.1)\\n\\n{|\\n(CANDID AMATEUR SELFIE, FORESHORTENING, LOOKING AT VIEWER, HIGH ANGLE, (OUTSTRETCHED ARM):1.2)\\n}\\n\\n(wearing \\na\\n        {\\n        __guana-full-clothes-complete-tenue__\\n        |__guana-full-clothes-crossdressing-outfit__\\n        |__guana-full-clothes-Cute-Outfits__\\n        |__guana-full-clothesRave-Techno-Outfit__\\n        |__guana-full-clothesSport-1__\\n        |__guana-full-clothesSummerParty-Outfit__\\n        |__guana-full-clothesUrban-Chic__\\n        |__guana-full-clothesyoung-Casual-Outfits__\\n        |__guana-full-clothes-pyjamas__\\n        |__guana-full-clothes-stewardess-outfit__\\n        |__guana-full-clothes-sundress__\\n        |__guana-full-trendy-outfit__\\n        |__guana-full-clothes-two-piece__\\n        |__guana-full-clothes-vacation-look__\\n        |__guana-full-clothesLeggings-Outfit__\\n        |__guana-full-clothesSkirt_Dresses__\\n        |__Vision/Clothing-L/Dress-Random__ , { | __Vision/Clothing-L/pantyhose-Random__ }\\n        |__guana-full-clothes-tshirt-styles__ , __guana-main-prompt/clothes-bottom-only__\\n        |__guana-full-clothes-tshirt-styles__ , __guana-main-prompt/clothes-bottom-only__\\n        |__guana-full-clothes-classic-tops__ , __guana-main-prompt/clothes-bottom-only__\\n        |__guana-full-clothes-blouse-styles__ , __guana-main-prompt/clothes-bottom-only__\\n        }\\n\\n:1.35) ,\\n\\n\\n(\\n        {\\n         __guana-pose-simple-Female-Poses__\\n         |__guna-pose-detailed-nightfalljumperpose__\\n         |__guana-poses-detailed-fullback-arch__\\n         |__guana-poses-simple-basic*__\\n         |__guana-poses-detailed-wall__\\n        }\\n\\n:1)\\n\\n(\\n\\nat \\n        {\\n        | __guna-locations-flower-weather-artist__\\n        | __cof-location*__\\n        | __cyberdelia-locations-building__\\n        | __guana-locations-fantasyBackgrounds__\\n        | __guana-locations-forest__\\n        | __guana-location-mountains__\\n        | __guana-location-nature-combination__\\n        | __guana-location-sea__\\n        | __guana-locations-standard__\\n        | __guana-locations-surrealist_movie_landscape__\\n        | __Vision/Background/Amusement-Park__\\n        |__Vision/Background/Bathroom__\\n        |__Vision/Background/Bedroom__\\n        |__Vision/Background/Dining-Room__\\n        |__Vision/Background/Garden__\\n        |__Vision/Background/Kitchen__\\n        |\\n        {\\n        __Vision/Background/Lagoon__ |__Vision/Background/Lake__ |__Vision/Background/Lake-Waterfall__ |__Vision/Background/Waterfall__ \\n        }\\n        |__Vision/Background/Living-Room__\\n        |__Vision/Background/Outside__\\n        |__Vision/Background/Partylocation__\\n        |__Vision/Background/Playroom__\\n        |__Vision/Background/Rooftop__\\n        |__Vision/Background/Rooms__\\n        |__Vision/Background/Veranda__\\n        }\\n\\n:1.2)\\n\\nvery long hair, chestnut hair straight hair, sleek hair, highlights hair,\\n\\n<lora:Pony Realism Slider:2>\\n<lora:amateur_photo_v2:0.7>\\n<lora:pornmaster skin-IL-V1-lora:0.7>\\n(acne, mole, real skin:1)\\n\\n\",\n      \"populated_text\": \"candid photo, real photo, real life, best quality, amazing quality, realistic skin, highly detailed skin, extremely detailed skin, natural skin texture, best quality, very aesthetic, high quality, detailed, natural lighting, natural shadows, natural contours,dynamic view, light particles,\\n\\n18 year old, beautiful face, instagram model, beautiful face, slender body, skinny\\nskindentation,  \\n<lora:Skin Color_alpha1.0_rank4_noxattn_250steps:-0.2>\\n\\n<lora:Tri_Breasts_for_Illustrious-XL:1.4>\\n(Tri breasts, firm breasts round breasts perky breasts, Tribreasts:1.2),\\n \\n<lora:waist_slider:-0.6>\\n<lora:Hips size slider IXL4_alpha16.0_rank32_full_last:1.2> \\n\\n\\n(wearing \\na\\n        Retro-inspired t-shirt with a colorful and playful cassette tape or record design ,  (Leggings,ribbed_Leggings,Purple_Leggings)  \\n        \\n\\n:1.35) ,\\n\\n\\n(\\n        contrapposto,\\n         \\n\\n:1)\\n\\n(\\n\\nat \\n         concert hall, grand stage, symphony orchestra, acoustics\\n        \\n\\n:1.2)\\n\\nvery long hair, chestnut hair straight hair, sleek hair, highlights hair,\\n\\n<lora:Pony Realism Slider:2>\\n<lora:amateur_photo_v2:0.7>\\n<lora:pornmaster skin-IL-V1-lora:0.7>\\n(acne, mole, real skin:1)\\n\\n\",\n      \"mode\": \"populate\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"model\": [\n        \"140\",\n        0\n      ],\n      \"clip\": [\n        \"192\",\n        0\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Positive WildcardEncode\"\n    }\n  },\n  \"192\": {\n    \"inputs\": {\n      \"stop_at_clip_layer\": -2,\n      \"clip\": [\n        \"140\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPSetLastLayer\",\n    \"_meta\": {\n      \"title\": \"CLIP Définir Dernière Couche\"\n    }\n  },\n  \"321\": {\n    \"inputs\": {\n      \"wildcard_text\": \"worst quality, low quality, normal quality, lowres, low details, oversaturated, undersaturated, overexposed, underexposed\\ndeformed, deformed face, low quality, bad quality, worst quality, (drawn, furry, illustration, cartoon, anime, comic:1.5), 3d, cgi, extra fingers, deformed teeth, watermark, logo\\nlow quality, worst quality, blurry, (deformed:1.3), extra fingers, cartoon, 3d, anime, bad anatomy\\nmuscular, abs, muscle, fit,\\nwaves hair, curls hair,\\ntatoo\\nmessy hair,frizzy hair,baby hairs,\\nshiny skin, wet skin, oiled skin,\\n(men,dick,penis)\\nareole,\",\n      \"populated_text\": \"worst quality, low quality, normal quality, lowres, low details, oversaturated, undersaturated, overexposed, underexposed\\ndeformed, deformed face, low quality, bad quality, worst quality, (drawn, furry, illustration, cartoon, anime, comic:1.5), 3d, cgi, extra fingers, deformed teeth, watermark, logo\\nlow quality, worst quality, blurry, (deformed:1.3), extra fingers, cartoon, 3d, anime, bad anatomy\\nmuscular, abs, muscle, fit,\\nwaves hair, curls hair,\\ntatoo\\nmessy hair,frizzy hair,baby hairs,\\nshiny skin, wet skin, oiled skin,\\n(men,dick,penis)\\nareole,\",\n      \"mode\": \"populate\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"model\": [\n        \"168\",\n        0\n      ],\n      \"clip\": [\n        \"168\",\n        1\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Negative WildcardEncode\"\n    }\n  },\n  \"328\": {\n    \"inputs\": {\n      \"any_01\": [\n        \"396\",\n        0\n      ]\n    },\n    \"class_type\": \"Any Switch (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Any Switch (rgthree)\"\n    }\n  },\n  \"360\": {\n    \"inputs\": {\n      \"id\": 204,\n      \"widget_name\": \"scheduler\",\n      \"return_all\": false,\n      \"node_title\": \"\",\n      \"allowed_float_decimals\": 2\n    },\n    \"class_type\": \"WidgetToString\",\n    \"_meta\": {\n      \"title\": \"Get Scheduler Name\"\n    }\n  },\n  \"362\": {\n    \"inputs\": {\n      \"id\": 204,\n      \"widget_name\": \"sampler_name\",\n      \"return_all\": false,\n      \"node_title\": \"\",\n      \"allowed_float_decimals\": 2\n    },\n    \"class_type\": \"WidgetToString\",\n    \"_meta\": {\n      \"title\": \"Get Sampler Name\"\n    }\n  },\n  \"390\": {\n    \"inputs\": {\n      \"upscale_model\": [\n        \"391\",\n        0\n      ],\n      \"image\": [\n        \"447\",\n        0\n      ]\n    },\n    \"class_type\": \"ImageUpscaleWithModel\",\n    \"_meta\": {\n      \"title\": \"Agrandir l'Image (à l'aide du Modèle)\"\n    }\n  },\n  \"391\": {\n    \"inputs\": {\n      \"model_name\": \"remacri_original.pt\"\n    },\n    \"class_type\": \"UpscaleModelLoader\",\n    \"_meta\": {\n      \"title\": \"Charger le modèle de mise à l'échelle\"\n    }\n  },\n  \"392\": {\n    \"inputs\": {\n      \"upscale_method\": \"lanczos\",\n      \"scale_by\": 0.32000000000000006,\n      \"image\": [\n        \"390\",\n        0\n      ]\n    },\n    \"class_type\": \"ImageScaleBy\",\n    \"_meta\": {\n      \"title\": \"Agrandir l'image par\"\n    }\n  },\n  \"393\": {\n    \"inputs\": {\n      \"pixels\": [\n        \"392\",\n        0\n      ],\n      \"vae\": [\n        \"140\",\n        2\n      ]\n    },\n    \"class_type\": \"VAEEncode\",\n    \"_meta\": {\n      \"title\": \"VAE Encode\"\n    }\n  },\n  \"395\": {\n    \"inputs\": {\n      \"seed\": 956502247272469,\n      \"steps\": 25,\n      \"cfg\": 4,\n      \"sampler_name\": \"dpmpp_2m_sde\",\n      \"scheduler\": \"karras\",\n      \"denoise\": 0.3500000000000001,\n      \"model\": [\n        \"321\",\n        0\n      ],\n      \"positive\": [\n        \"168\",\n        2\n      ],\n      \"negative\": [\n        \"321\",\n        2\n      ],\n      \"latent_image\": [\n        \"393\",\n        0\n      ]\n    },\n    \"class_type\": \"KSampler\",\n    \"_meta\": {\n      \"title\": \"KSampler\"\n    }\n  },\n  \"396\": {\n    \"inputs\": {\n      \"samples\": [\n        \"395\",\n        0\n      ],\n      \"vae\": [\n        \"140\",\n        2\n      ]\n    },\n    \"class_type\": \"VAEDecode\",\n    \"_meta\": {\n      \"title\": \"VAE Decode\"\n    }\n  },\n  \"443\": {\n    \"inputs\": {\n      \"filename_prefix\": \"Beta/02-upscale\",\n      \"images\": [\n        \"328\",\n        0\n      ]\n    },\n    \"class_type\": \"SaveImage\",\n    \"_meta\": {\n      \"title\": \"Enregistrer Image\"\n    }\n  },\n  \"447\": {\n    \"inputs\": {\n      \"image\": \"{{ $json.full_path_comfyui }}\",\n      \"custom_width\": 0,\n      \"custom_height\": 0\n    },\n    \"class_type\": \"VHS_LoadImagePath\",\n    \"_meta\": {\n      \"title\": \"Load Image (Path) 🎥🅥🅗🅢\"\n    }\n  }\n}",
+        "outputFormat": "png"
+      },
+      "type": "n8n-nodes-comfyui.comfyui",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -64
+      ],
+      "id": "c550f0aa-dff3-4016-be8c-44df957ad2b1",
+      "name": "ComfyUI_step_5",
+      "alwaysOutputData": true,
+      "credentials": {
+        "comfyUIApi": {
+          "id": "smPuzH8AwjK3HQSC",
+          "name": "ComfyUI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -48,
+        64
+      ],
+      "id": "717ca9af-3e38-41a8-871e-8596fecf3870",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "oclOxC0E1kYwPpVE",
+          "mode": "list",
+          "cachedResultName": "AIXM-increment-counter"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        -256
+      ],
+      "id": "73d0524d-e832-4c24-a8a5-25970725fb00",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "oclOxC0E1kYwPpVE",
+          "mode": "list",
+          "cachedResultName": "AIXM-increment-counter"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        -64
+      ],
+      "id": "9831012b-6ead-4c40-a372-7b16d384b11f",
+      "name": "Execute Workflow1"
+    },
+    {
+      "parameters": {
+        "content": "## TODO \n**Handled Error HTTP comfyUI** ",
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -384
+      ],
+      "id": "dc52d7b9-9503-4489-a1fd-715e994ad298",
+      "name": "Sticky Note",
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Gemini analyse": {
+      "main": [
+        [
+          {
+            "node": "Image has Bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Filename",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Filename": {
+      "main": [
+        [
+          {
+            "node": "ComfyUI_step_",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image has Bug": {
+      "main": [
+        [
+          {
+            "node": "Move file to bug dir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file to bug dir": {
+      "main": [
+        [
+          {
+            "node": "Save reason .txt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Gemini analyse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComfyUI_step_": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComfyUI_step_5": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "ComfyUI_step_5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save reason .txt": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "seed": 49
+        }
+      }
+    ]
+  },
+  "versionId": "49d27b55-1b9c-44c3-9b29-3abf663db937",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-07-14T22:32:39.504Z",
+      "updatedAt": "2025-07-14T22:32:39.504Z",
+      "role": "workflow:owner",
+      "workflowId": "aB5tTblPEdp0JDnA",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

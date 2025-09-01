@@ -1,0 +1,1035 @@
+{
+  "createdAt": "2025-08-05T09:36:45.843Z",
+  "updatedAt": "2025-08-28T12:07:14.000Z",
+  "id": "HlepjZYbxU0oRDZ6",
+  "name": "AIM-Image generation-comfyui-api",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "seed",
+              "type": "number"
+            },
+            {
+              "name": "prompt"
+            },
+            {
+              "name": "filename"
+            },
+            {
+              "name": "filenameFinal"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1408,
+        -128
+      ],
+      "id": "ef2f9804-5d0d-40e6-b06e-c8f4987860a1",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "command": "=mv \"{{ $('When Executed by Another Workflow').item.json.filename }}\" \"/images/output/bug/{{ $('When Executed by Another Workflow').first().json.seed }}.png\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -288
+      ],
+      "id": "c67e7f06-83f8-44e1-aa5b-c8ca409bc98a",
+      "name": "Move file to bug dir"
+    },
+    {
+      "parameters": {
+        "command": "=echo \"{{ $('Gemini analyse3').item.json.candidates[0].content.parts[0].text.parseJson()['reason'] }}\" > \"/images/output/bug/{{ $('When Executed by Another Workflow').first().json.seed }}.txt\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        -288
+      ],
+      "id": "b60d3a84-ba06-4630-81bf-2eb61298829d",
+      "name": "Save reason .txt"
+    },
+    {
+      "parameters": {
+        "content": "## TODO \n**Possible timeout sur Comfyui avec plusieurs gens** ",
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1248,
+        -256
+      ],
+      "id": "189f09d8-b0ac-4350-92c8-c1b700723c25",
+      "name": "Sticky Note1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "workflow": "={\n  \"12\": {\n    \"inputs\": {\n      \"unet_name\": \"flux_dev.safetensors\",\n      \"weight_dtype\": \"fp8_e4m3fn_fast\"\n    },\n    \"class_type\": \"UNETLoader\",\n    \"_meta\": {\n      \"title\": \"Load Diffusion Model\"\n    }\n  },\n  \"52\": {\n    \"inputs\": {\n      \"vae_name\": \"ae.safetensors\"\n    },\n    \"class_type\": \"VAELoader\",\n    \"_meta\": {\n      \"title\": \"Load VAE\"\n    }\n  },\n  \"94\": {\n    \"inputs\": {\n      \"clip_name1\": \"clip_l.safetensors\",\n      \"clip_name2\": \"t5xxl_fp16.safetensors\",\n      \"type\": \"flux\",\n      \"device\": \"default\"\n    },\n    \"class_type\": \"DualCLIPLoader\",\n    \"_meta\": {\n      \"title\": \"DualCLIPLoader\"\n    }\n  },\n  \"150\": {\n    \"inputs\": {\n      \"filename_prefix\": \"%data:yyyy-MM-dd%-Anya/seed-01\",\n      \"images\": [\n        \"737\",\n        0\n      ]\n    },\n    \"class_type\": \"SaveImage\",\n    \"_meta\": {\n      \"title\": \"Save Image 1st Pass\"\n    }\n  },\n  \"188\": {\n    \"inputs\": {\n      \"text\": \"See-through,\\ncurvy,fat,\\ncurly, wavy, frizzy, flyaways,\\nchild,children, baby, tatoo,\\nugly, deformed,\\npublic,people,\",\n      \"clip\": [\n        \"94\",\n        0\n      ]\n    },\n    \"class_type\": \"CLIPTextEncode\",\n    \"_meta\": {\n      \"title\": \"Negative Prompt\"\n    }\n  },\n  \"211\": {\n    \"inputs\": {\n      \"filename_prefix\": \"Flux05-AD1\"\n    },\n    \"class_type\": \"SaveImage\",\n    \"_meta\": {\n      \"title\": \"Image with Adetailer #1\"\n    }\n  },\n  \"322\": {\n    \"inputs\": {\n      \"PowerLoraLoaderHeaderWidget\": {\n        \"type\": \"PowerLoraLoaderHeaderWidget\"\n      },\n      \"lora_1\": {\n        \"on\": true,\n        \"lora\": \"flux/Samsung_UltraReal.safetensors\",\n        \"strength\": 0.4\n      },\n      \"lora_2\": {\n        \"on\": true,\n        \"lora\": \"flux/Quadboob_-_Flux.safetensors\",\n        \"strength\": 0.95\n      },\n      \"lora_3\": {\n        \"on\": false,\n        \"lora\": \"flux/Brooke-Shields.safetensors\",\n        \"strength\": 0.55\n      },\n      \"lora_4\": {\n        \"on\": true,\n        \"lora\": \"flux/sophierain.safetensors\",\n        \"strength\": 0.5\n      },\n      \"lora_5\": {\n        \"on\": false,\n        \"lora\": \"flux/the-body-C.safetensors\",\n        \"strength\": 0.4\n      },\n      \"lora_6\": {\n        \"on\": false,\n        \"lora\": \"flux/the-body-E.safetensors\",\n        \"strength\": 0.5\n      },\n      \"lora_7\": {\n        \"on\": false,\n        \"lora\": \"flux/breast-size2.safetensors\",\n        \"strength\": 1.5\n      },\n      \"lora_8\": {\n        \"on\": false,\n        \"lora\": \"flux/pyros_pmi.safetensors\",\n        \"strength\": 0.8\n      },\n      \"➕ Add Lora\": \"\",\n      \"model\": [\n        \"12\",\n        0\n      ],\n      \"clip\": [\n        \"94\",\n        0\n      ]\n    },\n    \"class_type\": \"Power Lora Loader (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Power Lora Loader (rgthree)\"\n    }\n  },\n  \"441\": {\n    \"inputs\": {\n      \"clip_l\": \"\",\n      \"t5xxl\": [\n        \"445\",\n        0\n      ],\n      \"guidance\": 3,\n      \"clip\": [\n        \"322\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPTextEncodeFlux\",\n    \"_meta\": {\n      \"title\": \"CLIPTextEncodeFlux\"\n    }\n  },\n  \"445\": {\n    \"inputs\": {\n      \"wildcard_text\": \"{{ $('When Executed by Another Workflow').first().json.prompt }}\",\n      \"populated_text\": \"black screen\",\n      \"mode\": \"populate\",\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\"\n    },\n    \"class_type\": \"ImpactWildcardProcessor\",\n    \"_meta\": {\n      \"title\": \"ImpactWildcardProcessor\"\n    }\n  },\n  \"589\": {\n    \"inputs\": {\n      \"width\": [\n        \"591\",\n        0\n      ],\n      \"height\": [\n        \"592\",\n        0\n      ],\n      \"batch_size\": 1\n    },\n    \"class_type\": \"EmptyLatentImage\",\n    \"_meta\": {\n      \"title\": \"Empty Latent Image\"\n    }\n  },\n  \"591\": {\n    \"inputs\": {\n      \"value\": 720\n    },\n    \"class_type\": \"PrimitiveInt\",\n    \"_meta\": {\n      \"title\": \"Int\"\n    }\n  },\n  \"592\": {\n    \"inputs\": {\n      \"value\": 1280\n    },\n    \"class_type\": \"PrimitiveInt\",\n    \"_meta\": {\n      \"title\": \"Int\"\n    }\n  },\n  \"630\": {\n    \"inputs\": {},\n    \"class_type\": \"PreviewImage\",\n    \"_meta\": {\n      \"title\": \"Preview Image\"\n    }\n  },\n  \"649\": {\n    \"inputs\": {\n      \"guidance\": 5,\n      \"conditioning\": [\n        \"441\",\n        0\n      ]\n    },\n    \"class_type\": \"FluxGuidance\",\n    \"_meta\": {\n      \"title\": \"FluxGuidance\"\n    }\n  },\n  \"650\": {\n    \"inputs\": {\n      \"guidance\": 3.5,\n      \"conditioning\": [\n        \"188\",\n        0\n      ]\n    },\n    \"class_type\": \"FluxGuidance\",\n    \"_meta\": {\n      \"title\": \"FluxGuidance\"\n    }\n  },\n  \"665\": {\n    \"inputs\": {\n      \"filename_prefix\": \"Tutorials/upscale_ex\"\n    },\n    \"class_type\": \"SaveImage\",\n    \"_meta\": {\n      \"title\": \"Save Image\"\n    }\n  },\n  \"737\": {\n    \"inputs\": {\n      \"samples\": [\n        \"741\",\n        0\n      ],\n      \"vae\": [\n        \"52\",\n        0\n      ]\n    },\n    \"class_type\": \"VAEDecode\",\n    \"_meta\": {\n      \"title\": \"VAE Decode\"\n    }\n  },\n  \"740\": {\n    \"inputs\": {\n      \"model\": [\n        \"322\",\n        0\n      ],\n      \"conditioning\": [\n        \"649\",\n        0\n      ]\n    },\n    \"class_type\": \"BasicGuider\",\n    \"_meta\": {\n      \"title\": \"BasicGuider\"\n    }\n  },\n  \"741\": {\n    \"inputs\": {\n      \"noise\": [\n        \"746\",\n        0\n      ],\n      \"guider\": [\n        \"740\",\n        0\n      ],\n      \"sampler\": [\n        \"742\",\n        0\n      ],\n      \"sigmas\": [\n        \"747\",\n        0\n      ],\n      \"latent_image\": [\n        \"589\",\n        0\n      ]\n    },\n    \"class_type\": \"SamplerCustomAdvanced\",\n    \"_meta\": {\n      \"title\": \"SamplerCustomAdvanced\"\n    }\n  },\n  \"742\": {\n    \"inputs\": {\n      \"sampler_name\": \"dpmpp_2m\"\n    },\n    \"class_type\": \"KSamplerSelect\",\n    \"_meta\": {\n      \"title\": \"KSamplerSelect\"\n    }\n  },\n  \"746\": {\n    \"inputs\": {\n      \"noise_seed\": {{ $('When Executed by Another Workflow').first().json.seed }}\n    },\n    \"class_type\": \"RandomNoise\",\n    \"_meta\": {\n      \"title\": \"RandomNoise\"\n    }\n  },\n  \"747\": {\n    \"inputs\": {\n      \"scheduler\": \"beta\",\n      \"steps\": 35,\n      \"denoise\": 1,\n      \"model\": [\n        \"322\",\n        0\n      ]\n    },\n    \"class_type\": \"BasicScheduler\",\n    \"_meta\": {\n      \"title\": \"BasicScheduler\"\n    }\n  }\n}",
+        "outputFormat": "png",
+        "timeout": 120
+      },
+      "type": "n8n-nodes-comfyui.comfyui",
+      "typeVersion": 1,
+      "position": [
+        -1216,
+        -128
+      ],
+      "id": "7e984a35-f3b0-4194-98ab-efbfbd42677d",
+      "name": "ComfyUI_step_",
+      "alwaysOutputData": true,
+      "credentials": {
+        "comfyUIApi": {
+          "id": "smPuzH8AwjK3HQSC",
+          "name": "ComfyUI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "oclOxC0E1kYwPpVE",
+          "mode": "list",
+          "cachedResultName": "AIXM-increment-counter"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        -112
+      ],
+      "id": "f1f5dece-423e-4fd2-9580-5c6748c52ac2",
+      "name": "Increment counter generation"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('When Executed by Another Workflow').item.json.filenameFinal }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        48,
+        176
+      ],
+      "id": "5186628f-39ea-4255-a986-478c6d0724bf",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "workflow": "={\n  \"12\": {\n    \"inputs\": {\n      \"unet_name\": \"flux_dev.safetensors\",\n      \"weight_dtype\": \"fp8_e4m3fn_fast\"\n    },\n    \"class_type\": \"UNETLoader\",\n    \"_meta\": {\n      \"title\": \"Load Diffusion Model\"\n    }\n  },\n  \"52\": {\n    \"inputs\": {\n      \"vae_name\": \"ae.safetensors\"\n    },\n    \"class_type\": \"VAELoader\",\n    \"_meta\": {\n      \"title\": \"Load VAE\"\n    }\n  },\n  \"94\": {\n    \"inputs\": {\n      \"clip_name1\": \"clip_l.safetensors\",\n      \"clip_name2\": \"t5xxl_fp16.safetensors\",\n      \"type\": \"flux\",\n      \"device\": \"default\"\n    },\n    \"class_type\": \"DualCLIPLoader\",\n    \"_meta\": {\n      \"title\": \"DualCLIPLoader\"\n    }\n  },\n  \"188\": {\n    \"inputs\": {\n      \"text\": \"See-through,\\ncurvy,fat,\\ncurly, wavy, frizzy, flyaways,\\nchild,children, baby, tatoo,\\nugly, deformed,\\npublic,people,\",\n      \"clip\": [\n        \"94\",\n        0\n      ]\n    },\n    \"class_type\": \"CLIPTextEncode\",\n    \"_meta\": {\n      \"title\": \"Negative Prompt\"\n    }\n  },\n  \"208\": {\n    \"inputs\": {\n      \"guide_size\": 512,\n      \"guide_size_for\": true,\n      \"max_size\": 1024,\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"steps\": 25,\n      \"cfg\": 1,\n      \"sampler_name\": \"dpmpp_2m\",\n      \"scheduler\": \"beta\",\n      \"denoise\": 0.3500000000000001,\n      \"feather\": 5,\n      \"noise_mask\": true,\n      \"force_inpaint\": true,\n      \"bbox_threshold\": 0.10000000000000002,\n      \"bbox_dilation\": 35,\n      \"bbox_crop_factor\": 3,\n      \"sam_detection_hint\": \"center-1\",\n      \"sam_dilation\": 20,\n      \"sam_threshold\": 0.92,\n      \"sam_bbox_expansion\": 0,\n      \"sam_mask_hint_threshold\": 0.7,\n      \"sam_mask_hint_use_negative\": \"False\",\n      \"drop_size\": 10,\n      \"wildcard\": \"\",\n      \"cycle\": 1,\n      \"inpaint_model\": false,\n      \"noise_mask_feather\": 20,\n      \"tiled_encode\": false,\n      \"tiled_decode\": false,\n      \"image\": [\n        \"628\",\n        0\n      ],\n      \"model\": [\n        \"576\",\n        0\n      ],\n      \"clip\": [\n        \"576\",\n        1\n      ],\n      \"vae\": [\n        \"52\",\n        0\n      ],\n      \"positive\": [\n        \"229\",\n        0\n      ],\n      \"negative\": [\n        \"650\",\n        0\n      ],\n      \"bbox_detector\": [\n        \"227\",\n        0\n      ],\n      \"sam_model_opt\": [\n        \"228\",\n        0\n      ]\n    },\n    \"class_type\": \"FaceDetailer\",\n    \"_meta\": {\n      \"title\": \"Adetailer #1\"\n    }\n  },\n  \"227\": {\n    \"inputs\": {\n      \"model_name\": \"bbox/hand_yolov8s.pt\"\n    },\n    \"class_type\": \"UltralyticsDetectorProvider\",\n    \"_meta\": {\n      \"title\": \"UltralyticsDetectorProvider\"\n    }\n  },\n  \"228\": {\n    \"inputs\": {\n      \"model_name\": \"sam_vit_b_01ec64.pth\",\n      \"device_mode\": \"Prefer GPU\"\n    },\n    \"class_type\": \"SAMLoader\",\n    \"_meta\": {\n      \"title\": \"SAMLoader (Impact)\"\n    }\n  },\n  \"229\": {\n    \"inputs\": {\n      \"text\": \"beautiful feminine hand\",\n      \"clip\": [\n        \"576\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPTextEncode\",\n    \"_meta\": {\n      \"title\": \"Adetailer # 1 Positive\"\n    }\n  },\n  \"322\": {\n    \"inputs\": {\n      \"PowerLoraLoaderHeaderWidget\": {\n        \"type\": \"PowerLoraLoaderHeaderWidget\"\n      },\n      \"lora_1\": {\n        \"on\": true,\n        \"lora\": \"flux/Samsung_UltraReal.safetensors\",\n        \"strength\": 0.6\n      },\n      \"lora_2\": {\n        \"on\": true,\n        \"lora\": \"flux/Quadboob_-_Flux.safetensors\",\n        \"strength\": 0.9\n      },\n      \"lora_3\": {\n        \"on\": false,\n        \"lora\": \"flux/Brooke-Shields.safetensors\",\n        \"strength\": 0.55\n      },\n      \"lora_4\": {\n        \"on\": true,\n        \"lora\": \"flux/sophierain.safetensors\",\n        \"strength\": 0.7\n      },\n      \"lora_5\": {\n        \"on\": false,\n        \"lora\": \"flux/Hand v2.safetensors\",\n        \"strength\": 0.4\n      },\n      \"lora_6\": {\n        \"on\": false,\n        \"lora\": \"flux/the-body-E.safetensors\",\n        \"strength\": 0.5\n      },\n      \"lora_7\": {\n        \"on\": false,\n        \"lora\": \"flux/breast-size2.safetensors\",\n        \"strength\": 1.5\n      },\n      \"lora_8\": {\n        \"on\": false,\n        \"lora\": \"flux/pyros_pmi.safetensors\",\n        \"strength\": 0.8\n      },\n      \"➕ Add Lora\": \"\",\n      \"model\": [\n        \"12\",\n        0\n      ],\n      \"clip\": [\n        \"94\",\n        0\n      ]\n    },\n    \"class_type\": \"Power Lora Loader (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Power Lora Loader (rgthree)\"\n    }\n  },\n  \"441\": {\n    \"inputs\": {\n      \"clip_l\": \"\",\n      \"t5xxl\": [\n        \"445\",\n        0\n      ],\n      \"guidance\": 3,\n      \"clip\": [\n        \"322\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPTextEncodeFlux\",\n    \"_meta\": {\n      \"title\": \"CLIPTextEncodeFlux\"\n    }\n  },\n  \"445\": {\n    \"inputs\": {\n      \"wildcard_text\": \"s2ms8ng,A Candid Amateur photo of a solo woman with four breasts, looking into the camera.She has an large, rounded four breasts, very firm and perky. She has a skinny waist and a sexy navel.She has long brunette hair, middle part, blunt ends, silky shine. Her skin is soft and tanned with fine details, pores, and natural texture.  { |__naya-main-prompt/clothes-sexy__} A spa steam room in pale stone with a bench, small star lights in the ceiling, and a bowl of smooth black pebbles. By rising steam, shapes soften, water beads on warm walls, and the floor shines with a wet silver film.\",\n      \"populated_text\": \"s2ms8ng,A Candid Amateur photo of a solo woman with four breasts, looking into the camera.She has an large, rounded four breasts, very firm and perky. She has a skinny waist and a sexy navel.She has long brunette hair, middle part, blunt ends, silky shine. Her skin is soft and tanned with fine details, pores, and natural texture.    A spa steam room in pale stone with a bench, small star lights in the ceiling, and a bowl of smooth black pebbles. By rising steam, shapes soften, water beads on warm walls, and the floor shines with a wet silver film.\",\n      \"mode\": \"populate\",\n      \"seed\": 9870553577940,\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\"\n    },\n    \"class_type\": \"ImpactWildcardProcessor\",\n    \"_meta\": {\n      \"title\": \"ImpactWildcardProcessor\"\n    }\n  },\n  \"545\": {\n    \"inputs\": {\n      \"model_name\": \"sam_vit_b_01ec64.pth\",\n      \"device_mode\": \"Prefer GPU\"\n    },\n    \"class_type\": \"SAMLoader\",\n    \"_meta\": {\n      \"title\": \"SAMLoader (Impact)\"\n    }\n  },\n  \"550\": {\n    \"inputs\": {\n      \"model_name\": \"bbox/face_yolov8m.pt\"\n    },\n    \"class_type\": \"UltralyticsDetectorProvider\",\n    \"_meta\": {\n      \"title\": \"UltralyticsDetectorProvider\"\n    }\n  },\n  \"552\": {\n    \"inputs\": {\n      \"text\": \"s2ms8ng, the face of a pretty girl , Her skin is soft and tanned with fine details, pores, and natural texture,\\n(18yo girl, very teen face, young, skinny, innoncent,cute :1.1)\\n(brown eyes:1.5)\\nblack eyelashes\\n,smile, tanned, \\nUltra realistic skin , detailed skin, perfect skin\\n\\n#(Playful wink with a subtle brow raise:1.3)\\n\\n#Face\\npuffy lips, glossy lips, big lips, pink peach lips\",\n      \"clip\": [\n        \"595\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPTextEncode\",\n    \"_meta\": {\n      \"title\": \"Adetailer # 1 Positive\"\n    }\n  },\n  \"553\": {\n    \"inputs\": {\n      \"guide_size\": 1024,\n      \"guide_size_for\": true,\n      \"max_size\": 1024,\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"steps\": 25,\n      \"cfg\": 1,\n      \"sampler_name\": \"dpmpp_2m\",\n      \"scheduler\": \"beta\",\n      \"denoise\": 0.2700000000000001,\n      \"feather\": 5,\n      \"noise_mask\": true,\n      \"force_inpaint\": true,\n      \"bbox_threshold\": 0.5,\n      \"bbox_dilation\": 10,\n      \"bbox_crop_factor\": 3,\n      \"sam_detection_hint\": \"center-1\",\n      \"sam_dilation\": 0,\n      \"sam_threshold\": 0.9400000000000002,\n      \"sam_bbox_expansion\": 0,\n      \"sam_mask_hint_threshold\": 0.7,\n      \"sam_mask_hint_use_negative\": \"False\",\n      \"drop_size\": 10,\n      \"wildcard\": \"\",\n      \"cycle\": 1,\n      \"inpaint_model\": false,\n      \"noise_mask_feather\": 20,\n      \"tiled_encode\": false,\n      \"tiled_decode\": false,\n      \"image\": [\n        \"600\",\n        0\n      ],\n      \"model\": [\n        \"595\",\n        0\n      ],\n      \"clip\": [\n        \"595\",\n        1\n      ],\n      \"vae\": [\n        \"52\",\n        0\n      ],\n      \"positive\": [\n        \"552\",\n        0\n      ],\n      \"negative\": [\n        \"597\",\n        0\n      ],\n      \"bbox_detector\": [\n        \"550\",\n        0\n      ],\n      \"sam_model_opt\": [\n        \"545\",\n        0\n      ],\n      \"segm_detector_opt\": [\n        \"550\",\n        1\n      ]\n    },\n    \"class_type\": \"FaceDetailer\",\n    \"_meta\": {\n      \"title\": \"Adetailer #1\"\n    }\n  },\n  \"555\": {\n    \"inputs\": {\n      \"filename_prefix\": \"Flux05-AD1\",\n      \"images\": [\n        \"553\",\n        0\n      ]\n    },\n    \"class_type\": \"SaveImage\",\n    \"_meta\": {\n      \"title\": \"Image with Adetailer #1\"\n    }\n  },\n  \"576\": {\n    \"inputs\": {\n      \"lora_name\": \"flux/Detailed_Hands-000001.safetensors\",\n      \"strength_model\": 1,\n      \"strength_clip\": 1,\n      \"model\": [\n        \"12\",\n        0\n      ],\n      \"clip\": [\n        \"322\",\n        1\n      ]\n    },\n    \"class_type\": \"Lora Loader\",\n    \"_meta\": {\n      \"title\": \"Lora Loader\"\n    }\n  },\n  \"589\": {\n    \"inputs\": {\n      \"width\": [\n        \"591\",\n        0\n      ],\n      \"height\": [\n        \"592\",\n        0\n      ],\n      \"batch_size\": 1\n    },\n    \"class_type\": \"EmptyLatentImage\",\n    \"_meta\": {\n      \"title\": \"Empty Latent Image\"\n    }\n  },\n  \"591\": {\n    \"inputs\": {\n      \"value\": 720\n    },\n    \"class_type\": \"PrimitiveInt\",\n    \"_meta\": {\n      \"title\": \"Int\"\n    }\n  },\n  \"592\": {\n    \"inputs\": {\n      \"value\": 1280\n    },\n    \"class_type\": \"PrimitiveInt\",\n    \"_meta\": {\n      \"title\": \"Int\"\n    }\n  },\n  \"595\": {\n    \"inputs\": {\n      \"PowerLoraLoaderHeaderWidget\": {\n        \"type\": \"PowerLoraLoaderHeaderWidget\"\n      },\n      \"lora_1\": {\n        \"on\": true,\n        \"lora\": \"flux/Samsung_UltraReal.safetensors\",\n        \"strength\": 0.8\n      },\n      \"lora_2\": {\n        \"on\": true,\n        \"lora\": \"flux/Adriana-Lima.safetensors\",\n        \"strength\": 1\n      },\n      \"➕ Add Lora\": \"\",\n      \"model\": [\n        \"12\",\n        0\n      ],\n      \"clip\": [\n        \"94\",\n        0\n      ]\n    },\n    \"class_type\": \"Power Lora Loader (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Power Lora Loader (rgthree)\"\n    }\n  },\n  \"597\": {\n    \"inputs\": {\n      \"text\": \"\",\n      \"clip\": [\n        \"595\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPTextEncode\",\n    \"_meta\": {\n      \"title\": \"CLIP Text Encode (Prompt)\"\n    }\n  },\n  \"600\": {\n    \"inputs\": {\n      \"bbox_model_name\": \"bbox/face_yolov8m.pt\",\n      \"bbox_threshold\": 0.5000000000000001,\n      \"bbox_dilation\": 10,\n      \"bbox_crop_factor\": 9.200000000000001,\n      \"bbox_drop_size\": 10,\n      \"sam_model_name\": \"sam_vit_b_01ec64.pth\",\n      \"sam_dilation\": 0,\n      \"sam_threshold\": 0.93,\n      \"bbox_expansion\": 0,\n      \"mask_hint_threshold\": 0.7000000000000002,\n      \"mask_hint_use_negative\": \"False\",\n      \"morphology_operation\": \"erode\",\n      \"morphology_distance\": 3,\n      \"blur_radius\": 9,\n      \"sigma_factor\": 1,\n      \"image\": [\n        \"654\",\n        0\n      ],\n      \"swapped_image\": [\n        \"610\",\n        0\n      ]\n    },\n    \"class_type\": \"ReActorMaskHelper\",\n    \"_meta\": {\n      \"title\": \"ReActor 🌌 Masking Helper\"\n    }\n  },\n  \"605\": {\n    \"inputs\": {\n      \"image\": \"yael-shelbia.jpg\"\n    },\n    \"class_type\": \"LoadImage\",\n    \"_meta\": {\n      \"title\": \"Load Image\"\n    }\n  },\n  \"608\": {\n    \"inputs\": {\n      \"faceswap_weight\": \"75%\",\n      \"input_image\": [\n        \"654\",\n        0\n      ],\n      \"source_image\": [\n        \"605\",\n        0\n      ]\n    },\n    \"class_type\": \"ReActorSetWeight\",\n    \"_meta\": {\n      \"title\": \"ReActor 🌌 Set Face Swap Weight\"\n    }\n  },\n  \"609\": {\n    \"inputs\": {\n      \"enabled\": false,\n      \"boost_model\": \"GFPGANv1.4.pth\",\n      \"interpolation\": \"Bicubic\",\n      \"visibility\": 1,\n      \"codeformer_weight\": 1,\n      \"restore_with_main_after\": false\n    },\n    \"class_type\": \"ReActorFaceBoost\",\n    \"_meta\": {\n      \"title\": \"ReActor 🌌 Face Booster\"\n    }\n  },\n  \"610\": {\n    \"inputs\": {\n      \"enabled\": true,\n      \"swap_model\": \"inswapper_128.onnx\",\n      \"facedetection\": \"retinaface_resnet50\",\n      \"face_restore_model\": \"GPEN-BFR-512.onnx\",\n      \"face_restore_visibility\": 1,\n      \"codeformer_weight\": 0,\n      \"detect_gender_input\": \"female\",\n      \"detect_gender_source\": \"female\",\n      \"input_faces_index\": \"0\",\n      \"source_faces_index\": \"0\",\n      \"console_log_level\": 1,\n      \"input_image\": [\n        \"608\",\n        0\n      ],\n      \"face_model\": [\n        \"608\",\n        1\n      ],\n      \"face_boost\": [\n        \"609\",\n        0\n      ]\n    },\n    \"class_type\": \"ReActorFaceSwap\",\n    \"_meta\": {\n      \"title\": \"ReActor 🌌 Fast Face Swap\"\n    }\n  },\n  \"627\": {\n    \"inputs\": {\n      \"wildcard_text\": \"s2ms8ng,\\nhard nipples, bumpy nipples, ultra detailed nipples, pink areolas, pink nipples\\n<lora:flux/Bumpy_nipples>\",\n      \"populated_text\": \"s2ms8ng,\\nhard nipples, bumpy nipples, ultra detailed nipples, pink areolas, pink nipples\\n<lora:flux/Bumpy_nipples>\",\n      \"mode\": \"fixed\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": 160601934507316,\n      \"model\": [\n        \"322\",\n        0\n      ],\n      \"clip\": [\n        \"322\",\n        1\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Eyes Positive WildcardEncode\"\n    }\n  },\n  \"628\": {\n    \"inputs\": {\n      \"stitcher\": [\n        \"637\",\n        0\n      ],\n      \"inpainted_image\": [\n        \"629\",\n        0\n      ]\n    },\n    \"class_type\": \"InpaintStitchImproved\",\n    \"_meta\": {\n      \"title\": \"✂️ Inpaint Stitch (Improved)\"\n    }\n  },\n  \"629\": {\n    \"inputs\": {\n      \"samples\": [\n        \"640\",\n        0\n      ],\n      \"vae\": [\n        \"52\",\n        0\n      ]\n    },\n    \"class_type\": \"VAEDecode\",\n    \"_meta\": {\n      \"title\": \"VAE Decode\"\n    }\n  },\n  \"632\": {\n    \"inputs\": {\n      \"noise_mask\": true,\n      \"positive\": [\n        \"627\",\n        2\n      ],\n      \"negative\": [\n        \"648\",\n        0\n      ],\n      \"vae\": [\n        \"52\",\n        0\n      ],\n      \"pixels\": [\n        \"637\",\n        1\n      ],\n      \"mask\": [\n        \"637\",\n        2\n      ]\n    },\n    \"class_type\": \"InpaintModelConditioning\",\n    \"_meta\": {\n      \"title\": \"InpaintModelConditioning\"\n    }\n  },\n  \"633\": {\n    \"inputs\": {\n      \"model_name\": \"segm/nipples_v2_yolov11s-seg.pt\"\n    },\n    \"class_type\": \"UltralyticsDetectorProvider\",\n    \"_meta\": {\n      \"title\": \"UltralyticsDetectorProvider\"\n    }\n  },\n  \"634\": {\n    \"inputs\": {\n      \"bbox_threshold\": 0.10000000000000002,\n      \"bbox_dilation\": 0,\n      \"crop_factor\": 3,\n      \"drop_size\": 10,\n      \"sub_threshold\": 0.20000000000000004,\n      \"sub_dilation\": 0,\n      \"sub_bbox_expansion\": 0,\n      \"sam_mask_hint_threshold\": 0.7,\n      \"post_dilation\": 0,\n      \"bbox_detector\": [\n        \"633\",\n        0\n      ],\n      \"image\": [\n        \"673\",\n        0\n      ],\n      \"segm_detector_opt\": [\n        \"633\",\n        1\n      ]\n    },\n    \"class_type\": \"ImpactSimpleDetectorSEGS\",\n    \"_meta\": {\n      \"title\": \"Simple Detector (SEGS)\"\n    }\n  },\n  \"635\": {\n    \"inputs\": {\n      \"segs\": [\n        \"634\",\n        0\n      ]\n    },\n    \"class_type\": \"SegsToCombinedMask\",\n    \"_meta\": {\n      \"title\": \"SEGS to MASK (combined)\"\n    }\n  },\n  \"637\": {\n    \"inputs\": {\n      \"downscale_algorithm\": \"bilinear\",\n      \"upscale_algorithm\": \"bicubic\",\n      \"preresize\": false,\n      \"preresize_mode\": \"ensure minimum resolution\",\n      \"preresize_min_width\": 1024,\n      \"preresize_min_height\": 1024,\n      \"preresize_max_width\": 16384,\n      \"preresize_max_height\": 16384,\n      \"mask_fill_holes\": true,\n      \"mask_expand_pixels\": 0,\n      \"mask_invert\": false,\n      \"mask_blend_pixels\": 32,\n      \"mask_hipass_filter\": 0.1,\n      \"extend_for_outpainting\": false,\n      \"extend_up_factor\": 1,\n      \"extend_down_factor\": 1,\n      \"extend_left_factor\": 1,\n      \"extend_right_factor\": 1,\n      \"context_from_mask_extend_factor\": 1.2,\n      \"output_resize_to_target_size\": true,\n      \"output_target_width\": 512,\n      \"output_target_height\": 512,\n      \"output_padding\": \"32\",\n      \"image\": [\n        \"673\",\n        0\n      ],\n      \"mask\": [\n        \"635\",\n        0\n      ]\n    },\n    \"class_type\": \"InpaintCropImproved\",\n    \"_meta\": {\n      \"title\": \"✂️ Inpaint Crop (Improved)\"\n    }\n  },\n  \"640\": {\n    \"inputs\": {\n      \"seed\": 668628806772113,\n      \"steps\": 30,\n      \"cfg\": 1,\n      \"sampler_name\": \"dpmpp_2m\",\n      \"scheduler\": \"beta\",\n      \"denoise\": 0.5000000000000001,\n      \"model\": [\n        \"627\",\n        0\n      ],\n      \"positive\": [\n        \"632\",\n        0\n      ],\n      \"negative\": [\n        \"632\",\n        1\n      ],\n      \"latent_image\": [\n        \"632\",\n        2\n      ]\n    },\n    \"class_type\": \"KSampler\",\n    \"_meta\": {\n      \"title\": \"KSampler\"\n    }\n  },\n  \"648\": {\n    \"inputs\": {\n      \"conditioning\": [\n        \"627\",\n        2\n      ]\n    },\n    \"class_type\": \"ConditioningZeroOut\",\n    \"_meta\": {\n      \"title\": \"ConditioningZeroOut\"\n    }\n  },\n  \"649\": {\n    \"inputs\": {\n      \"guidance\": 5,\n      \"conditioning\": [\n        \"441\",\n        0\n      ]\n    },\n    \"class_type\": \"FluxGuidance\",\n    \"_meta\": {\n      \"title\": \"FluxGuidance\"\n    }\n  },\n  \"650\": {\n    \"inputs\": {\n      \"guidance\": 3.5,\n      \"conditioning\": [\n        \"188\",\n        0\n      ]\n    },\n    \"class_type\": \"FluxGuidance\",\n    \"_meta\": {\n      \"title\": \"FluxGuidance\"\n    }\n  },\n  \"651\": {\n    \"inputs\": {\n      \"text\": \"blurry\",\n      \"clip\": [\n        \"658\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPTextEncode\",\n    \"_meta\": {\n      \"title\": \"CLIP Text Encode (Prompt)\"\n    }\n  },\n  \"654\": {\n    \"inputs\": {\n      \"upscale_by\": 1.5000000000000002,\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"steps\": 3,\n      \"cfg\": 1,\n      \"sampler_name\": \"dpmpp_2m\",\n      \"scheduler\": \"beta\",\n      \"denoise\": 0.20000000000000004,\n      \"mode_type\": \"Linear\",\n      \"tile_width\": 1080,\n      \"tile_height\": 1920,\n      \"mask_blur\": 8,\n      \"tile_padding\": 32,\n      \"seam_fix_mode\": \"None\",\n      \"seam_fix_denoise\": 1,\n      \"seam_fix_width\": 64,\n      \"seam_fix_mask_blur\": 8,\n      \"seam_fix_padding\": 16,\n      \"force_uniform_tiles\": true,\n      \"tiled_decode\": true,\n      \"image\": [\n        \"757\",\n        0\n      ],\n      \"model\": [\n        \"658\",\n        0\n      ],\n      \"positive\": [\n        \"649\",\n        0\n      ],\n      \"negative\": [\n        \"651\",\n        0\n      ],\n      \"vae\": [\n        \"52\",\n        0\n      ],\n      \"upscale_model\": [\n        \"664\",\n        0\n      ],\n      \"custom_sampler\": [\n        \"663\",\n        0\n      ],\n      \"custom_sigmas\": [\n        \"661\",\n        0\n      ]\n    },\n    \"class_type\": \"UltimateSDUpscaleCustomSample\",\n    \"_meta\": {\n      \"title\": \"Ultimate SD Upscale (Custom Sample)\"\n    }\n  },\n  \"658\": {\n    \"inputs\": {\n      \"PowerLoraLoaderHeaderWidget\": {\n        \"type\": \"PowerLoraLoaderHeaderWidget\"\n      },\n      \"lora_1\": {\n        \"on\": true,\n        \"lora\": \"flux/Samsung_UltraReal.safetensors\",\n        \"strength\": 0.9\n      },\n      \"lora_2\": {\n        \"on\": true,\n        \"lora\": \"flux/Quadboob_-_Flux.safetensors\",\n        \"strength\": 0.3\n      },\n      \"lora_3\": {\n        \"on\": true,\n        \"lora\": \"flux/sophierain.safetensors\",\n        \"strength\": 0.2\n      },\n      \"➕ Add Lora\": \"\",\n      \"model\": [\n        \"12\",\n        0\n      ],\n      \"clip\": [\n        \"94\",\n        0\n      ]\n    },\n    \"class_type\": \"Power Lora Loader (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Power Lora Loader (rgthree)\"\n    }\n  },\n  \"661\": {\n    \"inputs\": {\n      \"scheduler\": \"beta\",\n      \"steps\": 4,\n      \"denoise\": 0.21000000000000005,\n      \"model\": [\n        \"658\",\n        0\n      ]\n    },\n    \"class_type\": \"BasicScheduler\",\n    \"_meta\": {\n      \"title\": \"BasicScheduler\"\n    }\n  },\n  \"663\": {\n    \"inputs\": {\n      \"sampler_name\": \"dpmpp_2m\"\n    },\n    \"class_type\": \"KSamplerSelect\",\n    \"_meta\": {\n      \"title\": \"KSamplerSelect\"\n    }\n  },\n  \"664\": {\n    \"inputs\": {\n      \"model_name\": \"4x_NMKD-Siax_200k.pth\"\n    },\n    \"class_type\": \"UpscaleModelLoader\",\n    \"_meta\": {\n      \"title\": \"Load Upscale Model\"\n    }\n  },\n  \"673\": {\n    \"inputs\": {\n      \"image\": \"{{ $json.full_path_comfyui }}\",\n      \"custom_width\": 0,\n      \"custom_height\": 0\n    },\n    \"class_type\": \"VHS_LoadImagePath\",\n    \"_meta\": {\n      \"title\": \"Load Image (Path) 🎥🅥🅗🅢\"\n    }\n  },\n  \"754\": {\n    \"inputs\": {\n      \"model_name\": \"sam_vit_b_01ec64.pth\",\n      \"device_mode\": \"Prefer GPU\"\n    },\n    \"class_type\": \"SAMLoader\",\n    \"_meta\": {\n      \"title\": \"SAMLoader (Impact)\"\n    }\n  },\n  \"756\": {\n    \"inputs\": {\n      \"text\": \"beautiful feminine feets\",\n      \"clip\": [\n        \"758\",\n        1\n      ]\n    },\n    \"class_type\": \"CLIPTextEncode\",\n    \"_meta\": {\n      \"title\": \"Adetailer # 1 Positive\"\n    }\n  },\n  \"757\": {\n    \"inputs\": {\n      \"guide_size\": 512,\n      \"guide_size_for\": true,\n      \"max_size\": 1024,\n      \"seed\": {{ $('When Executed by Another Workflow').first().json.seed }},\n      \"steps\": 25,\n      \"cfg\": 1,\n      \"sampler_name\": \"dpmpp_2m\",\n      \"scheduler\": \"beta\",\n      \"denoise\": 0.4000000000000001,\n      \"feather\": 5,\n      \"noise_mask\": true,\n      \"force_inpaint\": true,\n      \"bbox_threshold\": 0.10000000000000002,\n      \"bbox_dilation\": 35,\n      \"bbox_crop_factor\": 3,\n      \"sam_detection_hint\": \"center-1\",\n      \"sam_dilation\": 20,\n      \"sam_threshold\": 0.92,\n      \"sam_bbox_expansion\": 0,\n      \"sam_mask_hint_threshold\": 0.7,\n      \"sam_mask_hint_use_negative\": \"False\",\n      \"drop_size\": 10,\n      \"wildcard\": \"\",\n      \"cycle\": 1,\n      \"inpaint_model\": false,\n      \"noise_mask_feather\": 20,\n      \"tiled_encode\": false,\n      \"tiled_decode\": false,\n      \"image\": [\n        \"208\",\n        0\n      ],\n      \"model\": [\n        \"758\",\n        0\n      ],\n      \"clip\": [\n        \"758\",\n        1\n      ],\n      \"vae\": [\n        \"52\",\n        0\n      ],\n      \"positive\": [\n        \"756\",\n        0\n      ],\n      \"negative\": [\n        \"650\",\n        0\n      ],\n      \"bbox_detector\": [\n        \"759\",\n        0\n      ],\n      \"sam_model_opt\": [\n        \"754\",\n        0\n      ]\n    },\n    \"class_type\": \"FaceDetailer\",\n    \"_meta\": {\n      \"title\": \"Adetailer #1\"\n    }\n  },\n  \"758\": {\n    \"inputs\": {\n      \"lora_name\": \"flux/sharp detailed image (foot focus) v1.1.safetensors\",\n      \"strength_model\": 1,\n      \"strength_clip\": 1,\n      \"model\": [\n        \"12\",\n        0\n      ],\n      \"clip\": [\n        \"322\",\n        1\n      ]\n    },\n    \"class_type\": \"Lora Loader\",\n    \"_meta\": {\n      \"title\": \"Lora Loader\"\n    }\n  },\n  \"759\": {\n    \"inputs\": {\n      \"model_name\": \"bbox/adetailerFootYolov8x_v20.pt\"\n    },\n    \"class_type\": \"UltralyticsDetectorProvider\",\n    \"_meta\": {\n      \"title\": \"UltralyticsDetectorProvider\"\n    }\n  }\n}",
+        "outputFormat": "png",
+        "timeout": 120
+      },
+      "type": "n8n-nodes-comfyui.comfyui",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        176
+      ],
+      "id": "bfd839d5-f316-435f-b239-e32b50a1d23d",
+      "name": "ComfyUI_step_5",
+      "alwaysOutputData": true,
+      "credentials": {
+        "comfyUIApi": {
+          "id": "smPuzH8AwjK3HQSC",
+          "name": "ComfyUI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -320,
+        176
+      ],
+      "id": "7908fd94-7d10-433a-b482-e8f1245fb6e3",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "command": "=rm \"{{ $('When Executed by Another Workflow').item.json.filename }}\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        256,
+        176
+      ],
+      "id": "acf7372c-c170-4d54-b2f9-2c855684d04c",
+      "name": "Delete base image"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "systemprompt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -1088
+      ],
+      "id": "884ebf97-d96b-4eab-9e9e-f051f86a133e",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        -816
+      ],
+      "id": "0125fa55-5fba-47c8-8563-7ee963149180",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/SystemPrompts/Naya-ImageAnalyzer-Four-Breasts-Detection.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        -1088
+      ],
+      "id": "425f0eef-3ce5-4f0d-a94e-efce3c8371d0",
+      "name": "get SS Prompt Analyse Image"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/output/done/13-63910633401315-01-base.png",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -1088
+      ],
+      "id": "c365b30a-d817-42a0-aa70-ffd7e1a52dfc",
+      "name": "Read/Write Files from Disk4"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "destinationKey": "data_img",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -1088
+      ],
+      "id": "7f73d02d-fef9-4d5e-992f-00ea8da6af7a",
+      "name": "Extract from File2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"systemInstruction\": {\n    \"parts\": [\n      {\n        \"text\": {{ JSON.stringify($('Extract from File1').item.json.systemprompt) }}\n      }\n    ]\n  },\n  \"contents\": [\n    {\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"inline_data\": {\n            \"mime_type\": \"image/png\",\n            \"data\": \"{{ $json.data_img }}\"\n          }\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\",\n    \"responseSchema\": {\n      \"type\": \"OBJECT\",\n      \"properties\": {\n        \"valid\": { \"type\": \"BOOLEAN\" },\n        \"reason\": { \"type\": \"STRING\" }\n      },\n      \"required\": [\"valid\"],\n      \"propertyOrdering\": [\"valid\", \"reason\"]\n    }\n  },\n  \"safetySettings\": [\n    {\n      \"category\": \"HARM_CATEGORY_SEXUALLY_EXPLICIT\",\n      \"threshold\": \"BLOCK_NONE\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -208,
+        -1088
+      ],
+      "id": "bdfb3cf7-8f56-47be-aa35-7a7f7873076b",
+      "name": "Gemini analyse1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYnQqZKbZwhS1hpt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "712d4e66-b39a-43b9-b84f-9b8dd9ce55b8",
+              "leftValue": "={{ $json.candidates[0].content.parts[0].text.parseJson()['valid'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        -1088
+      ],
+      "id": "c7853993-2416-4580-8279-4fca0a4f2f8a",
+      "name": "Image has Bug1"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "systemprompt_anomalie",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        -816
+      ],
+      "id": "b177d243-870e-4994-8d67-760cbb2a25ba",
+      "name": "Extract from File3"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/SystemPrompts/Naya-ImageAnalyzer-AnomalyDetection.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        -816
+      ],
+      "id": "5d915f6d-6b89-4fbd-84b1-797747fd2b28",
+      "name": "get SS Prompt Analyse Image1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/output/done/9-92906949897276-01-base.png",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -816
+      ],
+      "id": "4595c0b9-f598-450e-85e6-d77662a84b24",
+      "name": "Read/Write Files from Disk5"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "destinationKey": "data_img",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -816
+      ],
+      "id": "a94e992d-ac7c-4e46-b73f-d7273a521d87",
+      "name": "Extract from File4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "712d4e66-b39a-43b9-b84f-9b8dd9ce55b8",
+              "leftValue": "={{ $json.candidates[0].content.parts[0].text.parseJson()['valid'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        -816
+      ],
+      "id": "a05df16a-e8a7-4c8a-b8e1-96e0117d14df",
+      "name": "Image has Bug2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"systemInstruction\": {\n    \"parts\": [\n      {\n        \"text\": {{ JSON.stringify($('Extract from File3').item.json.systemprompt_anomalie) }}\n      }\n    ]\n  },\n  \"contents\": [\n    {\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"inline_data\": {\n            \"mime_type\": \"image/png\",\n            \"data\": \"{{ $json.data_img }}\"\n          }\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\",\n    \"responseSchema\": {\n      \"type\": \"OBJECT\",\n      \"properties\": {\n        \"has_bug\": { \"type\": \"BOOLEAN\" },\n        \"reason\": { \"type\": \"STRING\" }\n      },\n      \"required\": [\"has_bug\"],\n      \"propertyOrdering\": [\"has_bug\", \"reason\"]\n    }\n  },\n  \"safetySettings\": [\n    {\n      \"category\": \"HARM_CATEGORY_SEXUALLY_EXPLICIT\",\n      \"threshold\": \"BLOCK_NONE\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -160,
+        -816
+      ],
+      "id": "126b5150-fce1-423b-8d9f-d9e085891b1b",
+      "name": "Gemini analyse",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYnQqZKbZwhS1hpt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "systemprompt_anomalie",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -272
+      ],
+      "id": "b08940ce-6a12-496f-9cc1-76e549b018b8",
+      "name": "Extract from File5"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/SystemPrompts/Naya-ImageAnalyzer-AnomalyDetection.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -272
+      ],
+      "id": "97005dc5-b30a-4bd5-8324-2bb5ddecc619",
+      "name": "get SS Prompt Analyse Image2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "712d4e66-b39a-43b9-b84f-9b8dd9ce55b8",
+              "leftValue": "={{ $json.candidates[0].content.parts[0].text.parseJson()['has_bug'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -528,
+        -64
+      ],
+      "id": "c2861834-56e5-4508-b312-213350b8266f",
+      "name": "Image has Bug3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"systemInstruction\": {\n    \"parts\": [\n      {\n        \"text\": {{ JSON.stringify($('Extract from File5').item.json.systemprompt_anomalie) }}\n      }\n    ]\n  },\n  \"contents\": [\n    {\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"inline_data\": {\n            \"mime_type\": \"image/png\",\n            \"data\": \"{{ $('Read/Write Files from Disk2').item.json.data }}\"\n          }\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\",\n    \"responseSchema\": {\n      \"type\": \"OBJECT\",\n      \"properties\": {\n        \"has_bug\": { \"type\": \"BOOLEAN\" },\n        \"reason\": { \"type\": \"STRING\" }\n      },\n      \"required\": [\"has_bug\"],\n      \"propertyOrdering\": [\"has_bug\", \"reason\"]\n    }\n  },\n  \"safetySettings\": [\n    {\n      \"category\": \"HARM_CATEGORY_SEXUALLY_EXPLICIT\",\n      \"threshold\": \"BLOCK_NONE\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -688,
+        -64
+      ],
+      "id": "5628d756-439a-4fd1-a705-eac125323887",
+      "name": "Gemini analyse3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYnQqZKbZwhS1hpt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('When Executed by Another Workflow').item.json.filename }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        -272
+      ],
+      "id": "57afd1f4-45f7-48a5-9c69-2a0510b30764",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/SystemPrompts/Naya-ImageAnalyzer-Four-Breasts-Detection.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -640
+      ],
+      "id": "3520387b-83ed-4fac-8ff0-54b2c8aca0b1",
+      "name": "SS Prompt 4 Breasts"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "systemprompt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -640
+      ],
+      "id": "49bafea7-0ab9-4f24-acc1-25aa92dcf37b",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "712d4e66-b39a-43b9-b84f-9b8dd9ce55b8",
+              "leftValue": "={{ $json.candidates[0].content.parts[0].text.parseJson()['valid'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        -640
+      ],
+      "id": "999eb472-f40c-4f14-aa3d-84f745385e66",
+      "name": "Image has Bug"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"systemInstruction\": {\n    \"parts\": [\n      {\n        \"text\": {{ JSON.stringify($json.systemprompt) }}\n      }\n    ]\n  },\n  \"contents\": [\n    {\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"inline_data\": {\n            \"mime_type\": \"image/png\",\n            \"data\": \"{{ $json.data }}\"\n          }\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\",\n    \"responseSchema\": {\n      \"type\": \"OBJECT\",\n      \"properties\": {\n        \"valid\": { \"type\": \"BOOLEAN\" },\n        \"reason\": { \"type\": \"STRING\" }\n      },\n      \"required\": [\"valid\"],\n      \"propertyOrdering\": [\"valid\", \"reason\"]\n    }\n  },\n  \"safetySettings\": [\n    {\n      \"category\": \"HARM_CATEGORY_SEXUALLY_EXPLICIT\",\n      \"threshold\": \"BLOCK_NONE\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -160,
+        -640
+      ],
+      "id": "cbd9f999-bc9c-4ff1-9c50-90243387d01f",
+      "name": "Gemini analyse2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYnQqZKbZwhS1hpt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93eced53-8b76-4c37-98e5-73959cb2fe81",
+              "name": "full_path_comfyui",
+              "value": "=output/{{ $json.subfolder }}/{{ $json.filename }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -928,
+        144
+      ],
+      "id": "5f66fd8a-0264-4833-83ef-4ad566305233",
+      "name": "Set Comfyui Path"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "ComfyUI_step_",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file to bug dir": {
+      "main": [
+        [
+          {
+            "node": "Save reason .txt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComfyUI_step_": {
+      "main": [
+        [
+          {
+            "node": "Set Comfyui Path",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save reason .txt": {
+      "main": [
+        [
+          {
+            "node": "Increment counter generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Delete base image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComfyUI_step_5": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "ComfyUI_step_5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete base image": {
+      "main": [
+        [
+          {
+            "node": "Increment counter generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "get SS Prompt Analyse Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get SS Prompt Analyse Image": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk4": {
+      "main": [
+        [
+          {
+            "node": "Extract from File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File2": {
+      "main": [
+        [
+          {
+            "node": "Gemini analyse1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini analyse1": {
+      "main": [
+        [
+          {
+            "node": "Image has Bug1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image has Bug1": {
+      "main": [
+        [],
+        []
+      ]
+    },
+    "get SS Prompt Analyse Image1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File3": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk5": {
+      "main": [
+        [
+          {
+            "node": "Extract from File4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File4": {
+      "main": [
+        [
+          {
+            "node": "Gemini analyse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini analyse": {
+      "main": [
+        [
+          {
+            "node": "Image has Bug2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get SS Prompt Analyse Image2": {
+      "main": [
+        [
+          {
+            "node": "Extract from File5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini analyse3": {
+      "main": [
+        [
+          {
+            "node": "Image has Bug3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File5": {
+      "main": [
+        [
+          {
+            "node": "Gemini analyse3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image has Bug3": {
+      "main": [
+        [
+          {
+            "node": "Move file to bug dir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "get SS Prompt Analyse Image2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SS Prompt 4 Breasts": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini analyse2": {
+      "main": [
+        [
+          {
+            "node": "Image has Bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Gemini analyse2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Comfyui Path": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "seed": 3275268153750,
+          "prompt": " __naya-main-prompt/clothes__ .On a secluded beach, the golden hour sun casts a warm, magical light across the sand and gentle waves. She walks along the shoreline with a smooth and steady gait, her body language open and relaxed as she enjoys the tranquil beauty of the sunset.",
+          "filename": "/images/output/done/10-3275268153750-01-base.png",
+          "filenameFinal": "/images/output/final/28-08-11h48/10-3275268153750-02-final.png"
+        }
+      }
+    ]
+  },
+  "versionId": "efcfe7a3-6dd1-4860-88ca-4daa80665cf1",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-05T09:36:45.850Z",
+      "updatedAt": "2025-08-05T09:36:45.850Z",
+      "role": "workflow:owner",
+      "workflowId": "HlepjZYbxU0oRDZ6",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": [
+    {
+      "createdAt": "2025-08-28T12:01:14.505Z",
+      "updatedAt": "2025-08-28T12:01:14.505Z",
+      "id": "aTjYZOjXOx3Fyu8A",
+      "name": "image"
+    },
+    {
+      "createdAt": "2025-08-28T12:01:24.145Z",
+      "updatedAt": "2025-08-28T12:01:24.145Z",
+      "id": "pbaa0JbH2XRQfJRn",
+      "name": "comfyui"
+    },
+    {
+      "createdAt": "2025-08-28T12:01:21.215Z",
+      "updatedAt": "2025-08-28T12:01:21.215Z",
+      "id": "t3HakNBbKKv3R9xh",
+      "name": "api"
+    }
+  ]
+}

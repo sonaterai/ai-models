@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calendrier de Publication - Gestion des Posts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-bg': '#0b0f14',
+                        'dark-card': '#111720',
+                        'dark-muted': '#9db0c3',
+                        'dark-text': '#e8f0f8',
+                        'primary': '#0085ff',
+                        'primary-600': '#0066cc',
+                        'success': '#1db954',
+                        'warning': '#ffa726',
+                        'danger': '#f44336'
+                    },
+                    aspectRatio: {
+                        '9/16': '9 / 16'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(1200px 600px at 80% -10%, #122033 0, #0b0f14 55%) fixed;
+        }
+
+        /* Styles pour le calendrier */
+        .day-header {
+            background: var(--card-bg);
+            color: var(--muted);
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .day-cell {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            min-height: 120px;
+            padding: 8px;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .day-cell:hover {
+            background: var(--hover-bg);
+            border-color: var(--primary);
+        }
+
+        /* Styles pour les différents états des jours */
+        .day-cell.day-past {
+            background: #2a2a2a;
+            opacity: 0.5;
+            color: #666;
+        }
+
+        .platform-icon.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .day-cell.day-today {
+            background: rgba(0, 133, 255, 0.1);
+            border: 2px solid #0085ff;
+        }
+
+        .day-cell.day-no-posts {
+            background: rgba(255, 68, 68, 0.1);
+            border: 2px solid #ff4444;
+        }
+
+        .day-cell.day-few-posts {
+            background: rgba(255, 167, 38, 0.1);
+            border: 2px solid #ffa726;
+        }
+
+        .day-cell.day-many-posts {
+            background: rgba(76, 175, 80, 0.1);
+            border: 2px solid #4caf50;
+        }
+
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .time-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .time-slot {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .slot-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            min-width: 20px;
+            color: var(--muted);
+        }
+
+        .platforms {
+            display: flex;
+            gap: 3px;
+        }
+
+        .platform-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .platform-icon:hover {
+            transform: scale(1.1);
+            border-color: var(--primary);
+        }
+
+        .platform-icon.insta {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            color: white;
+        }
+
+        .platform-icon.tiktok {
+            background: #000000;
+            color: white;
+        }
+
+        .platform-icon.youtube {
+            background: #ff0000;
+            color: white;
+        }
+
+        .platform-icon.scheduled {
+            box-shadow: 0 0 8px rgba(29, 185, 84, 0.6);
+            border-color: var(--success);
+        }
+
+        /* Nouveaux styles pour les états des posts */
+        .platform-icon.published {
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.8);
+            border: 2px solid #4caf50;
+            background: rgba(76, 175, 80, 0.2) !important;
+            position: relative;
+        }
+
+        .platform-icon.published::after {
+            content: '✓';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #4caf50;
+            color: white;
+            border-radius: 50%;
+            width: 12px;
+            height: 12px;
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .platform-icon.queued {
+            box-shadow: 0 0 8px rgba(255, 193, 7, 0.8);
+            border: 2px solid #ffc107;
+            background: rgba(255, 193, 7, 0.2) !important;
+            position: relative;
+        }
+
+        .platform-icon.queued::after {
+            content: '⏳';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #ffc107;
+            color: white;
+            border-radius: 50%;
+            width: 12px;
+            height: 12px;
+            font-size: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Styles pour la modal */
+        .video-card {
+            transition: all 0.2s ease;
+        }
+
+        .video-card.selected {
+            border-color: #1db954 !important;
+            box-shadow: 0 0 20px rgba(29, 185, 84, 0.3);
+        }
+
+        .video-card.selected .select-btn.selected {
+            background-color: #1db954 !important;
+            color: white;
+        }
+
+        /* Amélioration du bouton select des vidéos */
+        .video-card .select-btn {
+            border-radius: 0 0 8px 8px;
+            transition: all 0.2s ease;
+        }
+
+        .video-card .select-btn.selected {
+            background-color: #1db954 !important;
+        }
+
+        .description-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .description-card.selected {
+            border-color: #1db954 !important;
+            background-color: rgba(29, 185, 84, 0.1) !important;
+            box-shadow: 0 0 15px rgba(29, 185, 84, 0.2);
+        }
+
+        .platform-toggle {
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 2px solid #2a3441;
+            background: #111720;
+            color: #9db0c3;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .platform-toggle:hover {
+            border-color: #0085ff;
+            background: rgba(0, 133, 255, 0.1);
+        }
+
+        .platform-toggle.active,
+        .platform-toggle.selected {
+            border-color: #1db954;
+            background: rgba(29, 185, 84, 0.1);
+            color: #1db954;
+        }
+
+        .platform-toggle.configured {
+            border-color: #ffa726;
+            background: rgba(255, 167, 38, 0.1);
+            color: #ffa726;
+            position: relative;
+        }
+
+        .platform-toggle.configured::after {
+            content: '✓';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ffa726;
+            color: white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .platform-toggle.active.configured {
+            border-color: #1db954;
+            background: rgba(29, 185, 84, 0.2);
+            color: #1db954;
+        }
+
+        .platform-toggle.active.configured::after {
+            background: #1db954;
+        }
+
+        /* Styles pour les checkboxes de plateformes */
+        .platform-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 2px solid #2a3441;
+            background: #111720;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .platform-checkbox:hover:not(.published):not(.queued):not(.configured) {
+            border-color: #0085ff;
+            background: rgba(0, 133, 255, 0.1);
+        }
+
+        /* État coché - bordure verte */
+        .platform-checkbox.checked {
+            border-color: #1db954;
+            background: rgba(29, 185, 84, 0.1);
+        }
+
+        .platform-checkbox.published {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+            cursor: not-allowed;
+        }
+
+        .platform-checkbox.queued {
+            border-color: #ffc107;
+            background: rgba(255, 193, 7, 0.1);
+            cursor: not-allowed;
+        }
+
+        .platform-checkbox.configured {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+            cursor: not-allowed;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .platform-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #9db0c3;
+            font-size: 0.875rem;
+            width: 100%;
+        }
+
+        /* Checkbox invisible */
+        .platform-checkbox input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .platform-checkbox input[type="checkbox"]:disabled {
+            cursor: not-allowed;
+        }
+
+        .status-icon {
+            margin-left: auto;
+            font-size: 12px;
+        }
+
+        .platform-toggle .platform-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 600;
+        }
+
+        .platform-toggle {
+            padding: 8px 12px;
+            font-size: 0.875rem;
+        }
+
+        .description-card {
+            min-height: 80px;
+        }
+
+        /* Variables CSS */
+        :root {
+            --bg: #0b0f14;
+            --card-bg: #111720;
+            --border: #2a3441;
+            --hover-bg: #1a2332;
+            --text: #e8f0f8;
+            --muted: #9db0c3;
+            --primary: #0085ff;
+            --primary-bg: rgba(0, 133, 255, 0.1);
+            --success: #1db954;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-dark-text font-sans">
+    <div class="max-w-7xl mx-auto p-5">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-success bg-clip-text text-transparent">📅 Calendrier de Publication</h1>
+            <p class="text-dark-muted">Planifiez vos posts sur Instagram, TikTok et YouTube Shorts</p>
+        </div>
+
+        <div class="bg-dark-card border border-gray-700 rounded-2xl p-5 mb-8 text-center">
+            <h2 class="text-primary text-xl font-semibold mb-4" id="currentDateTitle">Aujourd'hui - <span id="todayDate"></span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="todaySlots">
+                <!-- Today's slots will be populated here -->
+            </div>
+        </div>
+
+        <div class="bg-dark-card border border-gray-700 rounded-2xl p-5 shadow-2xl">
+            <div class="flex justify-between items-center mb-5">
+                <div class="flex items-center gap-5">
+                    <button class="bg-primary hover:bg-primary-600 text-white px-3 py-2 rounded-lg text-sm" id="prevMonth">‹</button>
+                    <div class="text-xl font-semibold" id="monthYear"></div>
+                    <button class="bg-primary hover:bg-primary-600 text-white px-3 py-2 rounded-lg text-sm" id="nextMonth">›</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-7 gap-0.5 bg-gray-600 rounded-lg overflow-hidden" id="calendarGrid">
+                <!-- Calendar will be populated here -->
+            </div>
+            
+            <!-- Bouton Valider (affiché seulement si des posts sont programmés) -->
+            <div class="mt-4 text-center hidden" id="validateSection">
+                <button class="bg-success hover:bg-green-600 text-white px-8 py-3 rounded-lg font-semibold text-lg" id="validateSchedule">
+                    ✅ Valider la programmation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for video selection -->
+    <div class="modal fixed inset-0 bg-black bg-opacity-80 backdrop-blur-sm z-50 hidden" id="videoModal">
+        <div class="w-full h-full bg-dark-card flex flex-col p-3 relative">
+            <button class="absolute top-3 right-3 text-dark-muted hover:text-dark-text text-2xl p-1 z-10" id="closeModal">&times;</button>
+
+            <!-- Vidéos en haut -->
+            <div class="h-[80vh] mb-4 overflow-x-auto">
+                <div class="flex gap-3 p-2 h-full" id="videoGrid">
+                    <!-- Videos will be populated here -->
+                </div>
+            </div>
+
+            <!-- Navigation et plateformes en bas -->
+            <div class="h-[30vh] space-y-2 overflow-y-auto">
+                <!-- Ligne 1: Plateformes et Actions -->
+                <div class="flex justify-center items-center gap-6">
+                    <div class="flex gap-3" id="platformSelector">
+                        <!-- Platform toggles will be populated here -->
+                    </div>
+                    <button class="bg-success hover:bg-green-600 text-white px-6 py-2 rounded font-semibold" id="confirmSelection">Confirmer</button>
+                </div>
+
+                <!-- Ligne 2: Descriptions -->
+                <div>
+                    <div class="flex justify-center gap-3 mb-3" id="descriptionGrid">
+                        <!-- Descriptions will be populated here -->
+                    </div>
+                    
+                    <!-- Textarea pour description personnalisée -->
+                    <div class="mt-3 hidden" id="customDescriptionSection">
+                        <label class="text-xs text-dark-muted mb-1 block">Description personnalisée (optionnel)</label>
+                        <textarea 
+                            id="customDescription" 
+                            class="w-full bg-gray-800 border border-gray-600 rounded p-2 text-sm text-dark-text resize-none" 
+                            rows="3" 
+                            placeholder="Écrivez votre propre description ici... Si vide, la description sélectionnée ci-dessus sera utilisée."
+                            oninput="checkAutoValidation()"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Ligne 3: Date/Créneau, Navigation Batch et Actions -->
+                <div class="flex justify-center items-center pt-2 border-t border-gray-700 gap-4">
+                    <div class="text-lg font-semibold text-dark-text" id="modalDateSlot">Date Créneau</div>
+                    <div class="flex items-center gap-3 bg-gray-800 border border-gray-600 rounded-lg px-4 py-2">
+                        <button class="bg-primary hover:bg-primary-600 text-white px-3 py-1 rounded text-sm" id="prevBatch">‹</button>
+                        <div class="text-center text-sm">
+                            <span>Batch <span id="currentBatch">1</span>/<span id="totalBatches">3</span></span>
+                            <span class="text-dark-muted ml-2">(<span id="batchVideos">4</span> vidéos)</span>
+                        </div>
+                        <button class="bg-primary hover:bg-primary-600 text-white px-3 py-1 rounded text-sm" id="nextBatch">›</button>
+                    </div>
+                    <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm" id="playAllVideos">🔊 Autoplay ON</button>
+                    <button class="bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded text-sm" id="toggleCustomDescription">✏️</button>
+                </div>
+                
+                <!-- Info de sélection fixe -->
+                <div class="text-center pt-2">
+                    <span id="selectionInfo" class="text-dark-muted text-sm">Aucune vidéo sélectionnée</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de récapitulatif -->
+    <div class="modal fixed inset-0 bg-black bg-opacity-80 backdrop-blur-sm z-50 hidden" id="summaryModal">
+        <div class="w-full h-full bg-dark-card flex flex-col p-6 relative">
+            <button class="absolute top-6 right-6 text-dark-muted hover:text-dark-text text-2xl p-1 z-10" id="closeSummaryModal">&times;</button>
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-dark-text">📋 Récapitulatif de la programmation</h2>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-6">
+                <!-- Posts programmés -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4 text-dark-text">✅ Posts programmés</h3>
+                    <div class="space-y-3" id="scheduledPostsList">
+                        <!-- Posts will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Batchs non utilisés -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4 text-dark-text">⚠️ Batchs non utilisés</h3>
+                    <div class="grid grid-cols-3 gap-3" id="unusedBatchesList">
+                        <!-- Unused batches will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-between items-center pt-4 border-t border-gray-700">
+                <button class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded" id="cancelSummary">Annuler</button>
+                <button class="bg-success hover:bg-green-600 text-white px-8 py-3 rounded font-semibold" id="confirmFinalSubmission">
+                    🚀 Confirmer et envoyer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50 opacity-0">
+        Message
+    </div>
+    
+    <style>
+        #toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    </style>
+
+    <script src="script.js"></script>
+</body>
+</html>

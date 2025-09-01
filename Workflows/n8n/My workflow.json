@@ -1,0 +1,79 @@
+{
+  "createdAt": "2025-07-16T15:55:39.252Z",
+  "updatedAt": "2025-08-28T15:40:18.000Z",
+  "id": "EDGQBmIhU1mJK5gI",
+  "name": "My workflow",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "20a1d095-cb91-450f-b420-a39835ba22cb",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuration variables\nconst API_URL = 'http://localhost:8188'; // Replace with your ComfyUI API URL\nconst API_KEY = ''; // Optional: Add your API key if needed\nconst WORKFLOW_JSON = `{}`; // Replace with your ComfyUI workflow JSON\nconst TIMEOUT_MINUTES = 30;\n\n// Main execution\nconst headers = {\n  'Content-Type': 'application/json',\n};\n\nif (API_KEY) {\n  headers['Authorization'] = `Bearer ${API_KEY}`;\n}\n\ntry {\n  // Check API connection\n  console.log('[ComfyUI] Checking API connection...');\n  await $http.request({\n    method: 'GET',\n    url: `${API_URL}/system_stats`,\n    headers,\n    returnFullResponse: true,\n  });\n\n  // Queue prompt\n  console.log('[ComfyUI] Queueing prompt...');\n  const response = await $http.request({\n    method: 'POST',\n    url: `${API_URL}/prompt`,\n    headers,\n    body: {\n      prompt: JSON.parse(WORKFLOW_JSON),\n    },\n    returnFullResponse: true,\n  });\n\n  const responseData = JSON.parse(response.body);\n  if (!responseData.prompt_id) {\n    throw new Error('Failed to get prompt ID from ComfyUI');\n  }\n\n  const promptId = responseData.prompt_id;\n  console.log('[ComfyUI] Prompt queued with ID:', promptId);\n\n  // Poll for completion\n  let attempts = 0;\n  const maxAttempts = 60 * TIMEOUT_MINUTES;\n  \n  // Initial wait\n  await new Promise(resolve => setTimeout(resolve, 5000));\n  \n  while (attempts < maxAttempts) {\n    console.log(`[ComfyUI] Checking execution status (attempt ${attempts + 1}/${maxAttempts})...`);\n    await new Promise(resolve => setTimeout(resolve, 1000));\n    attempts++;\n\n    const historyResponse = await $http.request({\n      method: 'GET',\n      url: `${API_URL}/history/${promptId}`,\n      headers,\n      returnFullResponse: true,\n    });\n\n    const history = JSON.parse(historyResponse.body);\n    const promptResult = history[promptId];\n    \n    if (!promptResult) {\n      console.log('[ComfyUI] Prompt not found in history');\n      continue;\n    }\n\n    if (promptResult.status === undefined) {\n      console.log('[ComfyUI] Execution status not found');\n      continue;\n    }\n    \n    if (promptResult.status?.completed) {\n      console.log('[ComfyUI] Execution completed');\n\n      if (promptResult.status?.status_str === 'error') {\n        throw new Error('[ComfyUI] Workflow execution failed');\n      }\n\n      // Process outputs\n      if (!promptResult.outputs) {\n        throw new Error('[ComfyUI] No outputs found in workflow result');\n      }\n\n      // Get all image outputs\n      const outputItems = [];\n      \n      for (const nodeOutput of Object.values(promptResult.outputs)) {\n        const images = nodeOutput.images || [];\n        \n        for (const image of images) {\n          if (image.type === 'output' || image.type === 'temp') {\n            console.log(`[ComfyUI] Downloading ${image.type} image:`, image.filename);\n            \n            const imageUrl = `${API_URL}/view?filename=${image.filename}&subfolder=${image.subfolder || ''}&type=${image.type || ''}`;\n            \n            try {\n              const imageResponse = await $http.request({\n                method: 'GET',\n                url: imageUrl,\n                headers,\n                encoding: 'arraybuffer',\n                returnFullResponse: true,\n              });\n              \n              // Convert to base64\n              const base64Data = Buffer.from(imageResponse.body).toString('base64');\n              \n              outputItems.push({\n                json: {\n                  filename: image.filename,\n                  type: image.type,\n                  subfolder: image.subfolder || '',\n                  data: base64Data,\n                },\n                binary: {\n                  data: {\n                    data: base64Data,\n                    mimeType: 'image/png',\n                    fileName: image.filename.replace(/\\.[^/.]+$/, '.png'),\n                    fileExtension: 'png',\n                  }\n                }\n              });\n            } catch (error) {\n              console.error(`[ComfyUI] Failed to download image ${image.filename}:`, error);\n              outputItems.push({\n                json: {\n                  filename: image.filename,\n                  type: image.type,\n                  subfolder: image.subfolder || '',\n                  error: error.message,\n                }\n              });\n            }\n          }\n        }\n      }\n\n      console.log('[ComfyUI] All images processed successfully');\n      return outputItems;\n    }\n  }\n  \n  throw new Error(`Execution timeout after ${TIMEOUT_MINUTES} minutes`);\n  \n} catch (error) {\n  console.error('[ComfyUI] Execution error:', error);\n  throw new Error(`ComfyUI API Error: ${error.message}`);\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e55a78ff-076d-419d-8dfb-ffb170ace39c",
+      "name": "Comfyui Execute Workflow"
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"workflow\": \"example.json\",\n  \"aNumber\": 123,\n  \"thisFieldAcceptsAnyType\": null,\n  \"anArray\": []\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        -176
+      ],
+      "id": "b4b8ec17-bef9-4a69-a711-fbbbbb971f1e",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Comfyui Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "00eb7bc2-0383-4df5-a27c-85a71d637048",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-07-16T15:55:39.257Z",
+      "updatedAt": "2025-07-16T15:55:39.257Z",
+      "role": "workflow:owner",
+      "workflowId": "EDGQBmIhU1mJK5gI",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

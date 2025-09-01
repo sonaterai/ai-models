@@ -1,0 +1,1249 @@
+{
+  "createdAt": "2025-08-17T09:52:51.102Z",
+  "updatedAt": "2025-08-28T16:54:41.000Z",
+  "id": "IUsLUZHfvMQtoDWa",
+  "name": "AIM-main Generate Videos",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "softMode",
+              "type": "boolean"
+            },
+            {
+              "name": "days"
+            },
+            {
+              "name": "batchId"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -464,
+        -416
+      ],
+      "id": "20c5583e-6a54-4cc0-89af-4356d4216059",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "af913f6d-362c-4c57-9039-87fca0284195",
+              "leftValue": "={{ $('When Executed by Another Workflow').item.json.softMode }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        -416
+      ],
+      "id": "04d2c494-8386-495d-ba8b-b3c5363a03bc",
+      "name": "is Soft Mode ?"
+    },
+    {
+      "parameters": {
+        "errorMessage": "No Video Generation in none Soft"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        864,
+        32
+      ],
+      "id": "f852eba0-4db1-4c57-abdf-e3d1ab6447dc",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/prompt_video.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -464
+      ],
+      "id": "005cd626-3304-427b-8476-f78e888cbb27",
+      "name": "get prompts binary"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        848,
+        -192
+      ],
+      "id": "86430e6b-7a82-4ec3-8ab8-74cffb3be6ab",
+      "name": "get prompts JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $('get prompts JSON').first().json.data || [];\nconst images = $input.first().json.images || [];\n\n// index -> path (on cast en string pour éviter les soucis number/string)\nconst pathByIndex = {};\nfor (const img of images) {\n  if (img && img.path != null) {\n    pathByIndex[String(img.index)] = img.path;\n  }\n}\n\n// On ne retourne que les items qui ont un path\nconst merged = [];\nfor (const item of data) {\n  const path = pathByIndex[String(item.index)];\n  if (path != null && path !== '') {\n    merged.push({ json: { ...item, path } });\n  }\n}\n\nreturn merged;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        -448
+      ],
+      "id": "7a444637-ba1e-44f9-adf1-ffe0afb67ed4",
+      "name": "Merge prompt with path image"
+    },
+    {
+      "parameters": {
+        "command": "=mkdir -p /images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/done"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -688
+      ],
+      "id": "7ad4e2c9-d0f6-4445-b283-c8a425d8701b",
+      "name": "Create done directory"
+    },
+    {
+      "parameters": {
+        "command": "=mkdir -p /images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/videos"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -912
+      ],
+      "id": "3640f87f-7a5d-4d16-a69e-08e0ea76916c",
+      "name": "Create videos dir"
+    },
+    {
+      "parameters": {
+        "command": "=echo \"[\"$(ls /images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/*.png | awk -F'/' '{\n  fname=$NF\n  n=split(fname,a,\"-\")\n  idx=\"\"\n  for(i=1;i<n;i++){ idx = (idx==\"\" ? a[i] : idx\"-\"a[i]) }\n  print \"{\\\"index\\\":\\\"\"idx\"\\\",\\\"path\\\":\\\"\"$0\"\\\"}\"\n}' | paste -sd \",\" -)\"]\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -912
+      ],
+      "id": "ba668428-b45f-4d22-b7e0-a97fcd1ac691",
+      "name": "CMD Split file to array"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "07fcbdf7-ea80-4028-9747-339c1d8f0847",
+              "name": "images",
+              "value": "={{ $json.stdout }}",
+              "type": "array"
+            },
+            {
+              "id": "d769cf26-90fd-42e2-8983-484873ed529b",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        -688
+      ],
+      "id": "e2f715f9-076c-4a80-a679-01200b0d752f",
+      "name": "set JSON FILES"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "11Dnmgek4YobxoZjHEMFHdH7MPu5wuRmCJVkhK-Ay5rk",
+          "mode": "list",
+          "cachedResultName": "AI-MODEL-NAYA-2025",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11Dnmgek4YobxoZjHEMFHdH7MPu5wuRmCJVkhK-Ay5rk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11Dnmgek4YobxoZjHEMFHdH7MPu5wuRmCJVkhK-Ay5rk/edit#gid=0"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRange"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2448,
+        -880
+      ],
+      "id": "da0bcb13-2f57-4eb0-b610-ad2db7a9238e",
+      "name": "Get last date posts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6f3vIymT5f1MFRYi",
+          "name": "Google Sheets account 2"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "Date"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2464,
+        -672
+      ],
+      "id": "411d20c8-ef21-4888-ae50-1dc28a39f201",
+      "name": "Combine last date posts",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const POST_PER_DAY_RAW = $env.POST_PER_DAY;\nconst POST_PER_DAY_NUM = parseInt(POST_PER_DAY_RAW, 10);\nconst POST_PER_DAY = Number.isInteger(POST_PER_DAY_NUM) && POST_PER_DAY_NUM > 0 ? POST_PER_DAY_NUM : 2;\n\nconst dates = $input.first().json.Date;\nif (!Array.isArray(dates) || dates.length < 1) {\n  throw new Error('La variable Date doit être un tableau avec au moins 1 valeur.');\n}\n\n// Parse format YYYY-MM-DD -> Date (UTC)\nfunction parse(s) {\n  const [y, m, d] = String(s).split('-').map(Number);\n  return new Date(Date.UTC(y, m - 1, d));\n}\n// Format Date -> YYYY-MM-DD (UTC)\nfunction fmt(d) {\n  const y = d.getUTCFullYear();\n  const m = String(d.getUTCMonth() + 1).padStart(2, '0');\n  const day = String(d.getUTCDate()).padStart(2, '0');\n  return `${y}-${m}-${day}`;\n}\n\n// Dernières valeurs brutes\nconst lastRaw = dates[dates.length - 1];\nconst secondLastRaw = dates.length > 1 ? dates[dates.length - 2] : null;\n\nconst last = parse(lastRaw);\nconst secondLast = secondLastRaw ? parse(secondLastRaw) : null;\n\n// Normalise la dernière date pour le comptage\nconst lastDayStr = fmt(last);\n\n// Compte combien d'entrées consécutives (en partant de la fin) sont sur la même journée\nlet sameDayCount = 0;\nfor (let i = dates.length - 1; i >= 0; i--) {\n  const d = fmt(parse(dates[i]));\n  if (d === lastDayStr) sameDayCount++;\n  else break;\n}\n\n// Calcule la prochaine date\nlet next = new Date(last);\nlet incremented = false;\n\nif (sameDayCount >= POST_PER_DAY) {\n  // déjà POST_PER_DAY posts ce jour => +1 jour\n  next.setUTCDate(next.getUTCDate() + 1);\n  incremented = true;\n}\n\nreturn [{\n  json: {\n    lastDate: fmt(last),\n    secondLastDate: secondLast ? fmt(secondLast) : null,\n    nextDate: fmt(next),\n    incremented,\n    // infos utiles de debug\n    postPerDay: POST_PER_DAY,\n    countOnLastDate: sameDayCount\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        -448
+      ],
+      "id": "4f01fbe8-c51f-466f-9a09-50649fcb6480",
+      "name": "Get New Date sheet",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $json.Date }}-NAYA",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "17EkjGLnf5urWph8x7fOE3ytDudrqXXuh",
+          "mode": "list",
+          "cachedResultName": "2025-NAYA",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/17EkjGLnf5urWph8x7fOE3ytDudrqXXuh"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2912,
+        -768
+      ],
+      "id": "a9259032-baed-49e1-b483-3804f0570fa6",
+      "name": "Create folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QWU8xIb8b7U8ZUAk",
+          "name": "Google Drive account perso"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ed2185de-ec8c-476e-9e43-fdddc59a725f",
+              "leftValue": "={{ $('Get New Date sheet').item.json.incremented }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2672,
+        -592
+      ],
+      "id": "f9ffd108-6016-4ef9-8562-f5a8a63ecb42",
+      "name": "is new date",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5364da4e-783c-42a3-9406-1bcde5eae4e9",
+              "name": "dirIdDrive",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3136,
+        -688
+      ],
+      "id": "2afadc7a-97e2-478f-b304-5c3584597e17",
+      "name": "setID DRIVE DIR",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1184,
+        -192
+      ],
+      "id": "a4ae0ccf-10f1-47c6-8ad2-6c2073c48d4f",
+      "name": "Loop Images"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "11Dnmgek4YobxoZjHEMFHdH7MPu5wuRmCJVkhK-Ay5rk",
+          "mode": "list",
+          "cachedResultName": "AI-MODEL-NAYA-2025",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11Dnmgek4YobxoZjHEMFHdH7MPu5wuRmCJVkhK-Ay5rk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11Dnmgek4YobxoZjHEMFHdH7MPu5wuRmCJVkhK-Ay5rk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.nextDate }}",
+            "Batch Id": "={{ $('When Executed by Another Workflow').item.json.batchId }}",
+            "Prompt": "={{ $('Loop Images').item.json.prompt }}",
+            "Video Id": "={{ $('Loop Images').item.json.index }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Batch Id",
+              "displayName": "Batch Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video Id",
+              "displayName": "Video Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2688,
+        -816
+      ],
+      "id": "b0f3ac53-766d-4fd0-8833-c3be651b9f0d",
+      "name": "Set Sheet datas",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6f3vIymT5f1MFRYi",
+          "name": "Google Sheets account 2"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LnPpCYWL4TVXXAmk",
+          "mode": "list",
+          "cachedResultName": "AIM-Video Wrapper Video Gen n amount ( API + STORE )"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "={{ $('Loop Images').item.json.path }}",
+            "prompt": "={{ $('Loop Images').item.json.prompt }}",
+            "idVideo": "={{ $('Loop Images').item.json.index }}",
+            "batchId": "={{ $('When Executed by Another Workflow').item.json.batchId }}",
+            "hasVoice": "={{ $('Get Text for index').item.json.hasVoice }}",
+            "text_voice_hot": "={{ $('Get Text for index').item.json.text_talk_hot }}",
+            "text_voice_soft": "={{ $('Get Text for index').item.json.text_talk_soft }}"
+          },
+          "matchingColumns": [
+            "path",
+            "prompt"
+          ],
+          "schema": [
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "path",
+              "displayName": "path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "driveDirID",
+              "displayName": "driveDirID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "idVideo",
+              "displayName": "idVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "text_voice_soft",
+              "displayName": "text_voice_soft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "text_voice_hot",
+              "displayName": "text_voice_hot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "hasVoice",
+              "displayName": "hasVoice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2816,
+        -176
+      ],
+      "name": "Call VIDEO WRAPPER API + STORE",
+      "id": "fc101c03-3a11-4ea2-a115-29d5d322757f"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $json.Date }}-NAYA' and trashed = false",
+        "filter": {},
+        "options": {
+          "fields": [
+            "name",
+            "id"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2912,
+        -608
+      ],
+      "id": "e91258f2-fc7e-4bd6-8f2f-2ac82e5806ba",
+      "name": "Search files and folders1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QWU8xIb8b7U8ZUAk",
+          "name": "Google Drive account perso"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "7hBm1bTIkYlykEwc",
+          "mode": "list",
+          "cachedResultName": "Get Prompt for Video"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "softMode": "={{ $('When Executed by Another Workflow').item.json.softMode }}",
+            "days": "={{ $('When Executed by Another Workflow').item.json.days }}",
+            "batchId": "={{ $('When Executed by Another Workflow').item.json.batchId }}",
+            "textTalks": "={{ $json.textTalks }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "softMode",
+              "displayName": "softMode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "days",
+              "displayName": "days",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "textTalks",
+              "displayName": "textTalks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        -416
+      ],
+      "id": "6a15338e-d353-4021-81b4-cdc852d72a62",
+      "name": "Generate prompts video"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/social.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -176
+      ],
+      "id": "23b9df4b-1646-445d-b8ef-66be0b5267d5",
+      "name": "getSocial json"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1984,
+        -176
+      ],
+      "id": "f625f18d-f9c1-4669-8b12-bb3611ace2c7",
+      "name": "get json social"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) Lire l'index depuis \"Loop Images\"\nconst loopIndexRaw = $('Loop Images').first().json.index; // \"0-19232513159659-02\"\nconst imageIndex = Number(String(loopIndexRaw).split('-')[0]); // -> 0\n\n// 2) Récupérer la source de données en entrée\nconst outputs = $input.first().json.data[0].output;\n\n// 3) Trouver les correspondances\nconst matches = outputs.filter(o => Number(o.imageIndex) === imageIndex);\n\n// 4) Retour n8n correct\nif (!matches.length) {\n  // Tu peux retourner [] (aucun item) OU lever une erreur explicite\n  // return [];\n  throw new Error(`Aucun objet trouvé pour imageIndex=${imageIndex}`);\n}\n\n// Important : transformer chaque objet trouvé en { json: ... }\nreturn matches.map(m => ({ json: m }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2176,
+        -176
+      ],
+      "id": "6ce90bb0-7cbc-4b8d-99bc-44ac441a0101",
+      "name": "Extract social description"
+    },
+    {
+      "parameters": {
+        "operation": "createFromText",
+        "content": "=Soft:\n\"{{ $json.description_soft }}\"\n\nComment soft:\n\"{{ $json.comment_soft }}\"\n\nHot:\n\"{{ $json.description_hot }}\"\n\nComment Hot:\n\"{{ $json.comment_hot }}\"",
+        "name": "={{ $('setVideo Id').item.json.videoId }}-social.txt",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('setID DRIVE DIR').item.json.dirIdDrive }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3184,
+        -416
+      ],
+      "id": "6fc98259-f3c3-4411-8ad8-dd0e7353bff2",
+      "name": "Create file from text",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QWU8xIb8b7U8ZUAk",
+          "name": "Google Drive account perso"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d8d6742-ccd5-4b87-a8fe-598d0e3554ca",
+              "name": "videoId",
+              "value": "={{ $json.index }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        -176
+      ],
+      "id": "72f94e84-fe9c-4565-8149-6cb3228c876f",
+      "name": "setVideo Id"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pour chaque item, on cherche dans textTalks l'entrée dont l'index correspond.\n// Si \"tone\" n'est pas fourni, on privilégie \"soft\", puis \"hot\" en fallback.\nconst items = $input.all();\nreturn items.map((item) => {\n  // On récupère le videoId\n  const videoId = item.json.videoId;\n  \n  // On prend la partie avant le premier \"-\"\n  const idx = Number(videoId.split('-')[0]);\n  \n  const textTalks = $('Set Text Talk Array').first().json.textTalks\n\n  let hasVoice = false;\n  let text_talk_soft = '';\n  let text_talk_hot = '';\n\n  if (Array.isArray(textTalks)) {\n    const found = textTalks.find(t => Number(t.index) === idx);\n\n    if (found) {\n      text_talk_soft = found.soft || '';\n      text_talk_hot = found.hot || '';\n      hasVoice = text_talk_soft !== '' || text_talk_hot !== '';\n    }\n  }\n\n  return {\n    json: {\n      hasVoice,\n      text_talk_soft,\n      text_talk_hot\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -176
+      ],
+      "id": "24ad6719-f737-45b1-b8e6-9e93309167cb",
+      "name": "Get Text for index"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/text_talk.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -416
+      ],
+      "id": "a70f5ec3-4d13-419c-b44e-0c608f17ddcb",
+      "name": "Read Text Talk"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -416
+      ],
+      "id": "0d9906cd-9de2-46e3-b845-c5e337af1669",
+      "name": "GetJson Text Talk"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e071aa26-25c0-49bd-b22c-a9cda5cf0c0d",
+              "name": "textTalks",
+              "value": "={{ $json.data[0].output }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        -416
+      ],
+      "id": "c7f3d35a-adcd-498a-b7af-bb8653720da1",
+      "name": "Set Text Talk Array"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2384,
+        -176
+      ],
+      "id": "99234adb-8104-4ebd-b44f-788aacddb2c3",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/videos/{{ $('setVideo Id').item.json.videoId }}-social.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2592,
+        -176
+      ],
+      "id": "3654c16b-b7f4-423d-bc1b-ac108e8aeb29",
+      "name": "save social.json"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Read Text Talk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "is Soft Mode ?": {
+      "main": [
+        [
+          {
+            "node": "Create videos dir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get prompts binary": {
+      "main": [
+        [
+          {
+            "node": "get prompts JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "get prompts JSON": {
+      "main": [
+        [
+          {
+            "node": "CMD Split file to array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge prompt with path image": {
+      "main": [
+        [
+          {
+            "node": "Loop Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create done directory": {
+      "main": [
+        [
+          {
+            "node": "get prompts binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create videos dir": {
+      "main": [
+        [
+          {
+            "node": "Create done directory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CMD Split file to array": {
+      "main": [
+        [
+          {
+            "node": "set JSON FILES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set JSON FILES": {
+      "main": [
+        [
+          {
+            "node": "Merge prompt with path image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get last date posts": {
+      "main": [
+        [
+          {
+            "node": "Combine last date posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine last date posts": {
+      "main": [
+        [
+          {
+            "node": "Get New Date sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get New Date sheet": {
+      "main": [
+        [
+          {
+            "node": "Set Sheet datas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create folder": {
+      "main": [
+        [
+          {
+            "node": "setID DRIVE DIR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "is new date": {
+      "main": [
+        [
+          {
+            "node": "Create folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search files and folders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "setID DRIVE DIR": {
+      "main": [
+        []
+      ]
+    },
+    "Loop Images": {
+      "main": [
+        [],
+        [
+          {
+            "node": "setVideo Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Sheet datas": {
+      "main": [
+        [
+          {
+            "node": "is new date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call VIDEO WRAPPER API + STORE": {
+      "main": [
+        [
+          {
+            "node": "Loop Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders1": {
+      "main": [
+        [
+          {
+            "node": "setID DRIVE DIR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate prompts video": {
+      "main": [
+        [
+          {
+            "node": "is Soft Mode ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getSocial json": {
+      "main": [
+        [
+          {
+            "node": "get json social",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get json social": {
+      "main": [
+        [
+          {
+            "node": "Extract social description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract social description": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "setVideo Id": {
+      "main": [
+        [
+          {
+            "node": "Get Text for index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create file from text": {
+      "main": [
+        []
+      ]
+    },
+    "Get Text for index": {
+      "main": [
+        [
+          {
+            "node": "getSocial json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Text Talk": {
+      "main": [
+        [
+          {
+            "node": "GetJson Text Talk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetJson Text Talk": {
+      "main": [
+        [
+          {
+            "node": "Set Text Talk Array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Text Talk Array": {
+      "main": [
+        [
+          {
+            "node": "Generate prompts video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "save social.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save social.json": {
+      "main": [
+        [
+          {
+            "node": "Call VIDEO WRAPPER API + STORE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "softMode": true,
+          "days": "days:2",
+          "batchId": "28-08-14h00"
+        }
+      }
+    ]
+  },
+  "versionId": "c5d3718e-340e-4df3-949e-20301ad246a9",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-17T09:52:51.107Z",
+      "updatedAt": "2025-08-17T09:52:51.107Z",
+      "role": "workflow:owner",
+      "workflowId": "IUsLUZHfvMQtoDWa",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

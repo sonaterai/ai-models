@@ -1,0 +1,228 @@
+{
+  "createdAt": "2025-07-15T16:45:29.481Z",
+  "updatedAt": "2025-07-15T16:46:29.000Z",
+  "id": "oclOxC0E1kYwPpVE",
+  "name": "AIXM-increment-counter",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5a089a2a-4f09-42a8-82a4-8526b455c13d",
+              "name": "current_counter",
+              "value": "={{ $json.data.counter+1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        -144
+      ],
+      "id": "23785adc-7b11-4e3f-af30-929a69288269",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "items[0].json = {\n  \"counter\": $input.first().json.current_counter\n};\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -144
+      ],
+      "id": "8e46cdae-4e5f-47a2-9a56-716825b60cd6",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "functionCode": "items[0].binary = {\n  data: {\n    data: new Buffer(JSON.stringify(items[0].json, null, 2)).toString('base64')\n  }\n};\nreturn items;"
+      },
+      "name": "Make Binary1",
+      "type": "n8n-nodes-base.function",
+      "position": [
+        432,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "b45b7d4f-6aa8-4419-a706-3980bf1a6527"
+    },
+    {
+      "parameters": {
+        "fileName": "test.json",
+        "options": {}
+      },
+      "name": "Write Binary File1",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "position": [
+        624,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "cb2bfacf-19f0-4aa5-9acd-d5f8159ff04f"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/images/counter.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        816,
+        -144
+      ],
+      "id": "dba11d48-9467-4acf-999f-ad823c2786d2",
+      "name": "Read/Write Files from Disk3",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/counter.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -144
+      ],
+      "id": "b864dcdc-91bd-40db-861c-bf7a9256178c",
+      "name": "Read/Write Files from Disk4",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -144
+      ],
+      "id": "c0eebdb6-53a2-42e6-964d-18a6a8bdcc2d",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -512,
+        -144
+      ],
+      "id": "5142ea5a-bd7e-4676-bd47-4029f61a83ea",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Make Binary1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Binary1": {
+      "main": [
+        [
+          {
+            "node": "Write Binary File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Binary File1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk4": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "ee33eb16-f40f-43d4-8787-ded78401c689",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-07-15T16:45:29.484Z",
+      "updatedAt": "2025-07-15T16:45:29.484Z",
+      "role": "workflow:owner",
+      "workflowId": "oclOxC0E1kYwPpVE",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

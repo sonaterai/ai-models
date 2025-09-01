@@ -1,0 +1,102 @@
+{
+  "createdAt": "2025-08-28T12:13:49.689Z",
+  "updatedAt": "2025-08-28T12:23:29.000Z",
+  "id": "7dkIc62B0WCqZwuP",
+  "name": "AIM-CMD Create dir all years",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        144
+      ],
+      "id": "61950c91-e352-46b0-8822-49c6c9299347",
+      "name": "Wrtie a date format YYYY-MM-DD",
+      "webhookId": "2d798cdf-389c-42fc-aa5d-de820d9dc197"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c22e8c12-57ac-4592-b34b-4cab44eac495",
+              "name": "date",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -32,
+        144
+      ],
+      "id": "ac5078e4-bfe3-48a2-a3dc-554f35d5df5c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "command": "=# ----- Paramètres -----\nSTART=\"{{ $json.date || $json.start || '' }}\"   # ex: \"2025-08-28\" ou vide pour aujourd'hui\nBASE=\"/images/output/production\"                # dossier racine\n\n# ----- Exécution -----\nexport START BASE\nnode - <<'JS'\nconst fs = require('fs');\nconst path = require('path');\n\nconst BASE = process.env.BASE || '/images/output/production';\nconst isoToday = () => new Date().toISOString().slice(0,10);\n\n// Récupère la date de départ (YYYY-MM-DD), sinon aujourd'hui\nconst startStr = (process.env.START && process.env.START.trim()) || isoToday();\n\n// Parse très strict du format YYYY-MM-DD\nconst m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(startStr);\nif (!m) {\n  console.error(`Date de départ invalide: \"${startStr}\". Format attendu: YYYY-MM-DD`);\n  process.exit(2);\n}\nconst Y = +m[1], M = +m[2], D = +m[3];\nconst year = Y;\n\n// On travaille en UTC pour éviter tout souci de fuseau/heure d'été\nlet cur = new Date(Date.UTC(Y, M - 1, D));\nconst end = new Date(Date.UTC(year, 11, 31)); // 31/12 de la même année\n\nconst pad = n => String(n).padStart(2, '0');\n\nlet created = 0;\nwhile (cur <= end) {\n  const yyyy = cur.getUTCFullYear();\n  const mm   = pad(cur.getUTCMonth() + 1);\n  const dd   = pad(cur.getUTCDate());\n\n  const monthDir = path.join(BASE, `NAYA-${mm}-${yyyy}`);                // ex: NAYA-08-2025\n  const dayDir   = path.join(monthDir, `NAYA-${dd}-${mm}-${yyyy}`);      // ex: NAYA-28-08-2025\n\n  fs.mkdirSync(dayDir, { recursive: true });\n  created++;\n\n  // +1 jour\n  cur.setUTCDate(cur.getUTCDate() + 1);\n}\n\nconsole.log(`Dossiers créés: ${created} (de ${startStr} à ${year}-12-31) dans ${BASE}`);\nJS\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        176,
+        144
+      ],
+      "id": "476e7ae3-dbd8-4b1c-bbe6-a0e9b0e52612",
+      "name": "Execute Command"
+    }
+  ],
+  "connections": {
+    "Wrtie a date format YYYY-MM-DD": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "459f4cca-03f2-41eb-a177-4e32af384d4b",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-28T12:13:49.693Z",
+      "updatedAt": "2025-08-28T12:13:49.693Z",
+      "role": "workflow:owner",
+      "workflowId": "7dkIc62B0WCqZwuP",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

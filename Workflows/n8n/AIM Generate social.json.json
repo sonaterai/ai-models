@@ -1,0 +1,275 @@
+{
+  "createdAt": "2025-08-25T18:45:05.819Z",
+  "updatedAt": "2025-08-28T12:02:35.000Z",
+  "id": "czEufEmOZyF1YrZD",
+  "name": "AIM Generate social.json",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n    {\n      \"imageIndex\": 0,\n      \"description_soft\": \"...\",\n      \"comment_soft\": \"...\",\n      \"description_hot\": \"...\",\n      \"comment_hot\": \"...\"\n    },\n    {\n      \"imageIndex\": 0,\n      \"description_soft\": \"...\",\n      \"comment_soft\": \"...\",\n      \"description_hot\": \"...\",\n      \"comment_hot\": \"...\"\n    },\n    {\n      \"imageIndex\": 0,\n      \"description_soft\": \"...\",\n      \"comment_soft\": \"...\",\n      \"description_hot\": \"...\",\n      \"comment_hot\": \"...\"\n    }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2016,
+        -336
+      ],
+      "id": "93310c8f-727c-4183-a715-7baac1c7948f",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        -336
+      ],
+      "id": "a05cab06-1b64-4785-855c-2c630a9c3c7b",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYnQqZKbZwhS1hpt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Start').item.json.generationItems }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "={{ $json.systemprompt_fanvue }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        -512
+      ],
+      "id": "86b9bf8f-ff09-4237-81c9-763758244c73",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "systemprompt_fanvue",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        -512
+      ],
+      "id": "158462dc-2719-4807-ac45-f4a3ed9bbdf2",
+      "name": "Extract SS Fanvue1"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/final/{{ $('Start').item.json.batchId }}/social.json",
+        "dataPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        -512
+      ],
+      "id": "c438f6d8-22ef-4e9a-99ba-67590dec289f",
+      "name": "Read/Write Files from Disk4"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2192,
+        -512
+      ],
+      "id": "5e1f8962-99c9-4fdf-9cd1-d7dc573d80c9",
+      "name": "Convert to File2"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/SystemPrompts/Naya-Generation-Social.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        -512
+      ],
+      "id": "555a0f24-6ee2-4d8c-91fb-831ea633130e",
+      "name": "SS PROMPT Socials Post"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "generationItems",
+              "type": "any"
+            },
+            {
+              "name": "batchId",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "c4356e50-69d6-4357-ac17-75a84d4a36ca",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        1264,
+        -512
+      ]
+    }
+  ],
+  "connections": {
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract SS Fanvue1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File2": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SS PROMPT Socials Post": {
+      "main": [
+        [
+          {
+            "node": "Extract SS Fanvue1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "SS PROMPT Socials Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "Start": [
+      {
+        "json": {
+          "generationItems": [
+            {
+              "imageIndex": 0,
+              "prompt": "A Candid Amateur arm’s-length selfie of a solo woman with four breasts, looking into the camera.She has an large, rounded four breasts, very firm and perky. She has long brunette hair, middle part, blunt ends, silky shine. Her skin is soft and tanned with fine details, pores, and natural texture.She walks along a cobblestone path in a small French village, the morning sun warming her skin. The camera captures her steady, rhythmic pace from the chest up, her hair gently bouncing with each step. She wears a vibrant yellow ribbed knit crop top paired with a white denim mini-skirt and a delicate pearl chain belt. {|clothes are clingy, stretchy, body-hugging, skintight}"
+            },
+            {
+              "imageIndex": 1,
+              "prompt": "A Candid Amateur arm’s-length selfie of a solo woman with four breasts, looking into the camera.She has an large, rounded four breasts, very firm and perky. She has long brunette hair, middle part, blunt ends, silky shine. Her skin is soft and tanned with fine details, pores, and natural texture.She sits atop her horse, gently swaying with its calm movements on a dusty countryside trail. The warm afternoon light filters through the trees, highlighting the subtle motion of her upper body as the horse breathes. She wears a baby pink spandex sports top with a deep scoop neckline and a matching pink ribbon tied in her high ponytail. {|clothes are clingy, stretchy, body-hugging, skintight}"
+            },
+            {
+              "imageIndex": 2,
+              "prompt": "A Candid Amateur photo of a solo woman with four breasts, looking into the camera.She has an large, rounded four breasts, very firm and perky. She has long brunette hair, middle part, blunt ends, silky shine. Her skin is soft and tanned with fine details, pores, and natural texture.She stands on the balcony of a modern villa, gazing out at the sparkling sea as a gentle breeze presses her dress against her. This is a centered, eye-level, frontal composition, showing her poised just before she turns to face the camera. She wears a delicate, sheer white lace slip dress with thin satin straps and a simple gold anklet. {|clothes are clingy, stretchy, body-hugging, skintight}"
+            },
+            {
+              "imageIndex": 3,
+              "prompt": "A Candid Amateur arm’s-length selfie of a solo woman with four breasts, looking into the camera.She has an large, rounded four breasts, very firm and perky. She has long brunette hair, middle part, blunt ends, silky shine. Her skin is soft and tanned with fine details, pores, and natural texture.She strolls down a chic city sidewalk, the camera held steady to capture the confident sway of her shoulders with each step. The afternoon sun reflects brilliantly off her top, creating a dazzling effect as she moves toward a cafe. She wears a shimmering holographic halter top paired with a tiny black latex mini-skirt and a chunky silver chain necklace. {|clothes are clingy, stretchy, body-hugging, skintight}"
+            },
+            {
+              "imageIndex": 4,
+              "prompt": "A Candid Amateur arm’s-length selfie of a solo woman with four breasts, looking into the camera.She has an large, rounded four breasts, very firm and perky. She has long brunette hair, middle part, blunt ends, silky shine. Her skin is soft and tanned with fine details, pores, and natural texture.She sits at the edge of a serene infinity pool, the golden sunset casting a warm glow across her. The camera frames her upper body as she gently shifts her weight, causing a slight ripple in the water beside her. She wears a vibrant neon green crochet bikini top with intricate patterns and a matching sarong tied low around her waist. {|clothes are clingy, stretchy, body-hugging, skintight}"
+            },
+            {
+              "imageIndex": 5,
+              "prompt": "A Candid Amateur photo of a solo woman with four breasts, looking into the camera.She has an large, rounded four breasts, very firm and perky. She has long brunette hair, middle part, blunt ends, silky shine. Her skin is soft and tanned with fine details, pores, and natural texture.She walks slowly through a field of lavender at dusk, her arms lightly brushing against the flowers. In this front-facing view, her gentle forward motion makes the light fabric of her dress sway around her legs. She wears a pastel lavender babydoll dress made of soft tulle, featuring puffy short sleeves and delicate ribbons tied into her hair. {|clothes are clingy, stretchy, body-hugging, skintight}"
+            }
+          ],
+          "batchId": "18-08-19h21"
+        }
+      }
+    ]
+  },
+  "versionId": "1a760d47-cc2a-4ca1-b2ee-023e9ce91525",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-25T18:45:05.832Z",
+      "updatedAt": "2025-08-25T18:45:05.832Z",
+      "role": "workflow:owner",
+      "workflowId": "czEufEmOZyF1YrZD",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

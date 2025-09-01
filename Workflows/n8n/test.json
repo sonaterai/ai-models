@@ -1,0 +1,260 @@
+{
+  "createdAt": "2025-08-22T16:26:07.314Z",
+  "updatedAt": "2025-08-28T12:04:17.000Z",
+  "id": "0Qe1h6JCXd3UbPkJ",
+  "name": "AIM-Sound WRAPPER SOUND (SOUND / SOUND EFFECT / LIPSYNC)",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "hasSoundEffect",
+              "type": "boolean"
+            },
+            {
+              "name": "batchId"
+            },
+            {
+              "name": "idVideo"
+            },
+            {
+              "name": "text_voice"
+            },
+            {
+              "name": "url_video"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -688,
+        -16
+      ],
+      "id": "e9fbdfbb-b521-410a-ba6e-8172cf1fcce9",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ULHkAACZdge6zORl",
+          "mode": "list",
+          "cachedResultName": "AUDIO-getVoice"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "index": "={{ $json.idVideo }}",
+            "volumeVoice": "-8",
+            "volumeBg": "+3",
+            "batchId": "={{ $json.batchId }}",
+            "prompt": "={{ $json.text_voice }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "index",
+              "displayName": "index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "volumeVoice",
+              "displayName": "volumeVoice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "volumeBg",
+              "displayName": "volumeBg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        -16
+      ],
+      "id": "d775d2e1-9b80-4ed3-b0b1-c75da73aa4b0",
+      "name": "GenerateVoice"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "kUOqlMiGYfx1IlZY",
+          "mode": "list",
+          "cachedResultName": "AUDIO-getSoundEffect"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prompt": "outside bar, chill street"
+          },
+          "matchingColumns": [
+            "prompt"
+          ],
+          "schema": [
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        176
+      ],
+      "id": "6242c34e-ff39-4506-98b2-951555bbdb98",
+      "name": "SoundEffect",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "yoVzPd3hMSCH6Th3",
+          "mode": "list",
+          "cachedResultName": "Video-getLipSync"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url_sound": "={{ $json.url_voice }}",
+            "url_video": "={{ $('When Executed by Another Workflow').item.json.url_video }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "url_sound",
+              "displayName": "url_sound",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "url_video",
+              "displayName": "url_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        -16
+      ],
+      "id": "aaa7d089-3990-4809-a581-227671e94500",
+      "name": "Execute Workflow"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "GenerateVoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenerateVoice": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "hasSoundEffect": false,
+          "batchId": "test-sound",
+          "idVideo": "1-0542154",
+          "text_voice": "If you had 24 hours with me, no limits, no rules—would you keep me shaking all night or whisper things I shouldn’t repeat? Your fantasy, my reality. Share it.",
+          "url_video": "https://d1q70pf5vjeyhc.cloudfront.net/predictions/2d1a22dcc49b4cf5b52df732e69d0caf/1.mp4"
+        }
+      }
+    ]
+  },
+  "versionId": "86e5bcae-305e-44b6-a789-df7f212d93e2",
+  "triggerCount": 0,
+  "tags": []
+}

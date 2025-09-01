@@ -1,0 +1,997 @@
+{
+  "createdAt": "2025-07-14T16:42:43.317Z",
+  "updatedAt": "2025-07-16T22:15:35.000Z",
+  "id": "MuEtukWifrnyHYfS",
+  "name": "AIM-full",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "functionCode": "// Configuration du pipeline\nconst config = {\n  totalImages: 20,\n  outputFolder: '/path/to/validated_images/',\n  tempFolder: '/path/to/temp_images/',\n  comfyuiUrl: 'http://localhost:8188',\n  geminiApiKey: 'AIzaSyAo1SJ33uV3-fb9nYCazardD4QNPRtv8_M'\n};\n\n// Initialiser les compteurs\nreturn [\n  {\n    json: {\n      config,\n      currentBatch: 0,\n      validatedImages: [],\n      totalGenerated: 0\n    }\n  }\n];"
+      },
+      "id": "f77d0c17-554f-4e23-8fbb-d8c7332e6e43",
+      "name": "Initialize Pipeline",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        640,
+        336
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "20115b31-e17d-4e85-afc5-57c0cf4f6257",
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "generationItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        976,
+        336
+      ],
+      "id": "06ab79c8-459b-4344-b159-36a2b296fc55",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1168,
+        336
+      ],
+      "id": "8efc52be-7028-47d9-ab99-128ecf7a2335",
+      "name": "Loop_step1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "aB5tTblPEdp0JDnA",
+          "mode": "list",
+          "cachedResultName": "AIM-step_1_2"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "seed": "={{ $json.seed }}"
+          },
+          "matchingColumns": [
+            "seed"
+          ],
+          "schema": [
+            {
+              "id": "seed",
+              "displayName": "seed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1408,
+        352
+      ],
+      "id": "11509015-3a63-4341-9bac-15b5a11092cb",
+      "name": "Execute Workflow",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fileName": "test.json",
+        "options": {}
+      },
+      "name": "Write Binary File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "position": [
+        176,
+        464
+      ],
+      "typeVersion": 1,
+      "id": "7862198b-eaaa-427c-b7ce-80334dd34745"
+    },
+    {
+      "parameters": {
+        "functionCode": "items[0].json = {\n  \"counter\": 0\n};\nreturn items;"
+      },
+      "name": "Create Example Data",
+      "type": "n8n-nodes-base.function",
+      "position": [
+        176,
+        240
+      ],
+      "typeVersion": 1,
+      "id": "dc803886-2556-436d-a8a4-6eae7dd47cf7"
+    },
+    {
+      "parameters": {
+        "functionCode": "items[0].binary = {\n  data: {\n    data: new Buffer(JSON.stringify(items[0].json, null, 2)).toString('base64')\n  }\n};\nreturn items;"
+      },
+      "name": "Make Binary",
+      "type": "n8n-nodes-base.function",
+      "position": [
+        352,
+        240
+      ],
+      "typeVersion": 1,
+      "id": "eeb2a2ab-95f5-4947-a5e5-5bc661bbf15b"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/images/counter.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        368,
+        464
+      ],
+      "id": "75f5c5b5-2779-48b5-8fb7-4cc8841f127d",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/counter.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        80
+      ],
+      "id": "ee6d1b55-bc42-4426-b82b-9b63bee67585",
+      "name": "Read/Write Files from Disk4",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        80
+      ],
+      "id": "96e05b94-f701-4e41-86c6-0860c0f0c05a",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "97e26ac8-2950-4e82-b212-e7d1467ccf18",
+              "leftValue": "={{ $json.data.counter }}",
+              "rightValue": "={{ $('Initialize Pipeline').first().json.config.totalImages }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2176,
+        80
+      ],
+      "id": "b56edce4-5c80-4a94-966d-30df096ae9a3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Créer un array de 50 items pour la génération séquentielle\nconst generationItems = [];\n\nfor (let i = 0; i < $input.first().json.config.totalImages; i++) {\n  generationItems.push({\n      imageIndex: i,\n      seed: Math.floor(Math.random() * 100000000000000)\n  });\n}\nreturn {'generationItems':generationItems};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        336
+      ],
+      "id": "c2202d60-4ffb-4b51-817b-79d0aeb7982e",
+      "name": "Create Generation Queue"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2368,
+        96
+      ],
+      "id": "8a4553c8-38b6-4a8e-953a-ac511ac26468",
+      "name": "Wait",
+      "webhookId": "0f3f5eac-6060-4c16-9852-cfe641e39372"
+    },
+    {
+      "parameters": {
+        "command": "echo '{\"files\":['$(ls /images/output/upscaled | sed 's|.*|\"/images/output/upscaled/&\"|' | paste -sd, -)']}'"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2864,
+        -272
+      ],
+      "id": "47556b4b-8d29-4499-abe9-1472744b9ff2",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "75072d99-24c6-4901-8254-8a777feba348",
+              "name": "files",
+              "value": "={{ JSON.parse($json.stdout).files }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3088,
+        -128
+      ],
+      "id": "9b8f9006-3353-4f4c-86e6-b07c5d4ba8cd",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4b8I2Djy45K8xwnX",
+          "mode": "list",
+          "cachedResultName": "Base-Comfyui-Upload-Image"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "image": "/images/assets/face-base.png"
+          },
+          "matchingColumns": [
+            "image"
+          ],
+          "schema": [
+            {
+              "id": "image",
+              "displayName": "image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2592,
+        -272
+      ],
+      "id": "ee537f36-f718-4427-bf95-e77d4a9e5e78",
+      "name": "Upload face to face swapp",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "## Set Face Base\n",
+        "height": 336,
+        "width": 352,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2464,
+        -400
+      ],
+      "id": "12663973-35b6-46bb-9397-560d620985bc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "files",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        3312,
+        -128
+      ],
+      "id": "b687db6c-c606-4a27-87a9-c34587a004f7",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3520,
+        -128
+      ],
+      "id": "1789cf8f-bb89-4388-a18c-c815c0e3d0a8",
+      "name": "Loop_step"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "xs9A3dwAFCxiy78n",
+          "mode": "list",
+          "cachedResultName": "AIM-step_3"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "image_path": "={{ $json.files }}"
+          },
+          "matchingColumns": [
+            "image_path"
+          ],
+          "schema": [
+            {
+              "id": "image_path",
+              "displayName": "image_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3744,
+        -112
+      ],
+      "id": "db3ab968-5d2d-43b6-b48b-3cba407c5608",
+      "name": "Execute Workflow1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "command": "echo '{\"files\":['$(ls /images/output/faceswaped | sed 's|.*|\"/images/output/faceswaped/&\"|' | paste -sd, -)']}'"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3776,
+        -272
+      ],
+      "id": "78adfe4d-fd57-4711-9398-2c527124d977",
+      "name": "Execute Command1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "75072d99-24c6-4901-8254-8a777feba348",
+              "name": "files",
+              "value": "={{ JSON.parse($json.stdout).files }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3968,
+        -288
+      ],
+      "id": "ffe5d213-28a2-4f02-8cfd-03706339c565",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "files",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        4192,
+        -288
+      ],
+      "id": "7977d0c0-2055-45bf-badb-25a5a1139bfd",
+      "name": "Split Out2"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        4400,
+        -288
+      ],
+      "id": "b86841d0-cf3a-4fd5-9b91-bfe7378bf7cd",
+      "name": "Loop_step2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "QJq2RfDcbLwr6EMj",
+          "mode": "list",
+          "cachedResultName": "Step_4"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "image": "={{ $json.files }}"
+          },
+          "matchingColumns": [
+            "image"
+          ],
+          "schema": [
+            {
+              "id": "image",
+              "displayName": "image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4672,
+        -272
+      ],
+      "id": "f974fbb0-dd20-4371-b351-781f4197703c",
+      "name": "Execute Workflow2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1632,
+        352
+      ],
+      "id": "c09d1128-6ba6-4cc9-add7-2efca96fff28",
+      "name": "Wait1",
+      "webhookId": "6bc80981-8b5e-4020-a6a2-1b971a5b096a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2576,
+        96
+      ],
+      "id": "c5f5ca0a-fad8-4892-9a8f-03493e6e6a41",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "xzCX0JXGhervobeQ",
+          "mode": "list",
+          "cachedResultName": "Create a Pod"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        -192
+      ],
+      "id": "a3a992ce-06fc-4aee-b50b-abc91fe97c3e",
+      "name": "Execute Workflow3"
+    },
+    {
+      "parameters": {
+        "content": "## Start a Pod \n",
+        "height": 240,
+        "width": 496,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        368,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "9634d1ec-288a-4b6b-b97e-238375d11979",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-comfyui.comfyui",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -192
+      ],
+      "id": "c58f80aa-61a0-4aca-b6d3-167427d584d1",
+      "name": "ComfyUI",
+      "credentials": {
+        "comfyUIApi": {
+          "id": "smPuzH8AwjK3HQSC",
+          "name": "ComfyUI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        80
+      ],
+      "id": "e28c3931-2db5-40da-8a68-94294e01b424",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "content": "## TODO\n**1.Ranger dans les dossiers\n2. Trier par NSFW or not",
+        "height": 128,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4864,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "36bf4223-66ad-465f-a254-204984abd7bb",
+      "name": "Sticky Note2"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Create Example Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Create Generation Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop_step1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop_step1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Example Data": {
+      "main": [
+        [
+          {
+            "node": "Make Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Binary": {
+      "main": [
+        [
+          {
+            "node": "Write Binary File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Binary File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Initialize Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk4": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Generation Queue": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Upload face to face swapp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Loop_step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop_step": {
+      "main": [
+        [
+          {
+            "node": "Execute Command1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Workflow1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow1": {
+      "main": [
+        [
+          {
+            "node": "Loop_step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out2": {
+      "main": [
+        [
+          {
+            "node": "Loop_step2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop_step2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Execute Workflow2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow2": {
+      "main": [
+        [
+          {
+            "node": "Loop_step2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload face to face swapp": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop_step1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "c90ba902-1bb2-4a98-9803-4dedefccdc47",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-07-14T16:42:43.320Z",
+      "updatedAt": "2025-07-14T16:42:43.320Z",
+      "role": "workflow:owner",
+      "workflowId": "MuEtukWifrnyHYfS",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

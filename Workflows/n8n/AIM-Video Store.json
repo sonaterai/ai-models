@@ -1,0 +1,248 @@
+{
+  "createdAt": "2025-08-18T14:48:00.114Z",
+  "updatedAt": "2025-08-28T19:19:35.000Z",
+  "id": "6lOHGh55WcnVcym3",
+  "name": "AIM-Video Store",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "url": "={{ $json.urlVideo }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "743a2009-1a36-4c63-9b43-5d487347b13e",
+      "name": "Download Video",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "v2gWnhmXvUXe0bif",
+          "name": "Wavespeed"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "batchId"
+            },
+            {
+              "name": "urlVideo"
+            },
+            {
+              "name": "idVideo"
+            },
+            {
+              "name": "prompt"
+            },
+            {
+              "name": "indexVideo"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -192,
+        0
+      ],
+      "id": "a06f63cb-ba19-44cf-beed-ea3e04cd67ba",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/final/{{ $json.batchId }}/videos/{{ $json.idVideo }}-{{ $json.indexVideo }}.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "82e42dfa-f5eb-455f-9d70-8c213e464d63",
+      "name": "save video to local"
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -i \"{{ $json.fileName }}\" \\\n  -vf \"trim=start_frame=10,setpts=PTS-STARTPTS,crop=1080:1920:(in_w-1080)/2:0,scale=1216:2160:flags=lanczos\" \\\n  -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart \\\n  \"/images/output/final/{{ $json.batchId }}/videos/{{ $json.idVideo }}-{{ $json.indexVideo }}-final.mp4\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "78e4b3d7-3570-464b-9ee2-613015fcfc08",
+      "name": "Clean Video"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/videos/{{ $('When Executed by Another Workflow').item.json.idVideo }}-{{ $('When Executed by Another Workflow').item.json.indexVideo }}-final.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -160
+      ],
+      "id": "161a2976-77ac-4076-9f4b-f9fbc13681b5",
+      "name": "get video final",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.fileName }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('When Executed by Another Workflow').item.json.driveDirID }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        -160
+      ],
+      "id": "f3b33e0a-08e7-44b7-a345-200c12c9e60d",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QWU8xIb8b7U8ZUAk",
+          "name": "Google Drive account perso"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "command": "=rm -f \"/images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/videos/{{ $('When Executed by Another Workflow').item.json.idVideo }}-{{ $('When Executed by Another Workflow').item.json.indexVideo }}.mp4\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "386910aa-e16a-4091-b38e-b4e0f3e440c8",
+      "name": "Delete base video"
+    }
+  ],
+  "connections": {
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "save video to local",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get video final": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save video to local": {
+      "main": [
+        [
+          {
+            "node": "Clean Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Video": {
+      "main": [
+        [
+          {
+            "node": "Delete base video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete base video": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "batchId": "28-08-14h00",
+          "urlVideo": "https://replicate.delivery/xezq/92onpmYX3jbjM1Zn0O4zr0srbMybnsNrOnYiaYSIQy1e9xnKA/tmp_qoh4tk0.mp4",
+          "idVideo": "6-66078218382759-02-hot",
+          "prompt": "In selfie mode, subject holding the phone, handheld phone-style camera, slight camera shake. The woman, maintains steady eye contact with a faint, confident smile. Subtle weight shifts and gentle head tilts keep the frame alive while staying stable. One hand briefly tucks hair behind the ear. Breathing adds slight motion. She gazes into the camera with soft, dreamy eyes full of affection and subtle desire, her expression calm and tender, with a faint smile at the corners of her lips, as if she's slowly falling in love in silence.",
+          "indexVideo": "gen-1"
+        }
+      }
+    ]
+  },
+  "versionId": "6a82ae3f-300a-496c-9c5f-450212b15e4b",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-18T14:48:00.126Z",
+      "updatedAt": "2025-08-18T14:48:00.126Z",
+      "role": "workflow:owner",
+      "workflowId": "6lOHGh55WcnVcym3",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

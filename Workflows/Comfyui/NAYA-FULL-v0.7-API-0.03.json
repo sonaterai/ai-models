@@ -1,0 +1,709 @@
+{
+  "12": {
+    "inputs": {
+      "unet_name": "flux_dev.safetensors",
+      "weight_dtype": "fp8_e4m3fn_fast"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "13": {
+    "inputs": {
+      "noise": [
+        "25",
+        0
+      ],
+      "guider": [
+        "22",
+        0
+      ],
+      "sampler": [
+        "16",
+        0
+      ],
+      "sigmas": [
+        "17",
+        0
+      ],
+      "latent_image": [
+        "589",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "16": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "17": {
+    "inputs": {
+      "scheduler": "normal",
+      "steps": 34,
+      "denoise": 1,
+      "model": [
+        "322",
+        0
+      ]
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "BasicScheduler"
+    }
+  },
+  "22": {
+    "inputs": {
+      "model": [
+        "322",
+        0
+      ],
+      "conditioning": [
+        "441",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "BasicGuider"
+    }
+  },
+  "25": {
+    "inputs": {
+      "noise_seed": {{ $('When Executed by Another Workflow').first().json.seed }}
+},
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "51": {
+    "inputs": {
+      "samples": [
+        "13",
+        0
+      ],
+      "vae": [
+        "52",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "52": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE"
+    }
+  },
+  "94": {
+    "inputs": {
+      "clip_name1": "clip_l.safetensors",
+      "clip_name2": "t5xxl_fp16.safetensors",
+      "type": "flux",
+      "device": "default"
+    },
+    "class_type": "DualCLIPLoader",
+    "_meta": {
+      "title": "DualCLIPLoader"
+    }
+  },
+  "188": {
+    "inputs": {
+      "text": "See-through,\ncurvy,fat,\ncurly, wavy, frizzy, flyaways,\nchild,children, baby, tatoo,\nugly, deformed,",
+      "clip": [
+        "94",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "208": {
+    "inputs": {
+      "guide_size": 512,
+      "guide_size_for": true,
+      "max_size": 1024,
+      "seed": [
+        "625",
+        2
+      ],
+      "steps": 25,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 0.5500000000000002,
+      "feather": 5,
+      "noise_mask": true,
+      "force_inpaint": true,
+      "bbox_threshold": 0.5,
+      "bbox_dilation": 20,
+      "bbox_crop_factor": 3,
+      "sam_detection_hint": "center-1",
+      "sam_dilation": 11,
+      "sam_threshold": 0.92,
+      "sam_bbox_expansion": 0,
+      "sam_mask_hint_threshold": 0.7,
+      "sam_mask_hint_use_negative": "False",
+      "drop_size": 10,
+      "wildcard": "",
+      "cycle": 1,
+      "inpaint_model": false,
+      "noise_mask_feather": 20,
+      "tiled_encode": false,
+      "tiled_decode": false,
+      "image": [
+        "553",
+        0
+      ],
+      "model": [
+        "576",
+        0
+      ],
+      "clip": [
+        "576",
+        1
+      ],
+      "vae": [
+        "52",
+        0
+      ],
+      "positive": [
+        "229",
+        0
+      ],
+      "negative": [
+        "188",
+        0
+      ],
+      "bbox_detector": [
+        "227",
+        0
+      ],
+      "sam_model_opt": [
+        "228",
+        0
+      ]
+    },
+    "class_type": "FaceDetailer",
+    "_meta": {
+      "title": "Adetailer #1"
+    }
+  },
+  "209": {
+    "inputs": {
+      "mask": [
+        "208",
+        3
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Convert Mask to Image"
+    }
+  },
+  "227": {
+    "inputs": {
+      "model_name": "bbox/hand_yolov8s.pt"
+    },
+    "class_type": "UltralyticsDetectorProvider",
+    "_meta": {
+      "title": "UltralyticsDetectorProvider"
+    }
+  },
+  "228": {
+    "inputs": {
+      "model_name": "sam_vit_b_01ec64.pth",
+      "device_mode": "Prefer GPU"
+    },
+    "class_type": "SAMLoader",
+    "_meta": {
+      "title": "SAMLoader (Impact)"
+    }
+  },
+  "229": {
+    "inputs": {
+      "text": "5 fingers, girl hand, feminine hand with butter-yellow metallic almond-shaped nails,",
+      "clip": [
+        "576",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Adetailer # 1 Positive"
+    }
+  },
+  "322": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": true,
+        "lora": "flux/Samsung_UltraReal.safetensors",
+        "strength": 0.65
+      },
+      "lora_2": {
+        "on": true,
+        "lora": "flux/Quadboob_-_Flux.safetensors",
+        "strength": 1.1
+      },
+      "lora_3": {
+        "on": false,
+        "lora": "flux/Brooke-Shields.safetensors",
+        "strength": 0.5
+      },
+      "lora_4": {
+        "on": true,
+        "lora": "flux/sophierain.safetensors",
+        "strength": 0.45
+      },
+      "lora_5": {
+        "on": false,
+        "lora": "flux/krea_diff_lora.safetensors",
+        "strength": 1
+      },
+      "lora_6": {
+        "on": false,
+        "lora": "flux/selfie_poses.safetensors",
+        "strength": 1
+      },
+      "lora_7": {
+        "on": false,
+        "lora": "flux/breast-size2.safetensors",
+        "strength": 1.5
+      },
+      "lora_8": {
+        "on": false,
+        "lora": "flux/pyros_pmi.safetensors",
+        "strength": 0.8
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "12",
+        0
+      ],
+      "clip": [
+        "94",
+        0
+      ]
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)"
+    }
+  },
+  "441": {
+    "inputs": {
+      "clip_l": "",
+      "t5xxl": [
+        "445",
+        0
+      ],
+      "guidance": 3,
+      "clip": [
+        "322",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncodeFlux",
+    "_meta": {
+      "title": "CLIPTextEncodeFlux"
+    }
+  },
+  "445": {
+    "inputs": {
+      "wildcard_text": " \n#(selfie face-cam, SELFIE, FORESHORTENING, HIGH ANGLE)\n#(selfie face-cam, candid shot, :1.3),\n#(candid selfie face-cam, overhead angle, high angle,front-facing selfie, handheld shot:1.4),\n#(candid selfie face-cam, overhead angle, high angle:1.2),\n#ultra realism, 8k, hdr, realistic,  iphone photo quality, 4k, \n#front view, \n#who\n#front view high angle Candid crisp selfie photo of a woman, breasts focus, belly, small face, 18yo,\n\n#(POV, SELFIE, FORESHORTENING, LOOKING AT VIEWER, HIGH ANGLE, (OUTSTRETCHED ARM):1.3),\nAn pov overhead selfie, HIGH ANGLE, OUTSTRETCHED ARM , a woman (with four breasts:1.3),\n\n#(candid self-selfie photo, overhead angle, high angle, FORESHORTENING, waist up shot, LOOKING AT VIEWER, HIGH ANGLE, (OUTSTRETCHED ARM):1.3)\n#(candid self-selfie photo, overhead angle, high angle view from above,amateur shot, high angle view from above, waist up shot showing torso:1.1) \ns2ms8ng,\n#seins\nhuge breasts,firm breasts rounded breasts, perky breasts,\n\n#peau - bronzage\ntanned skin,\n\n#mains\n\n#cheveux\nlong hair, ultra-straight light golden brown hair, middle part, blunt ends, silky shine,\n\n#taille & cuisse\n\n#extra option\n{|head slightly tilted,}\n{|looking at the viewer,}\n\n#vetements\n__naya-main-prompt/clothes__ ,\n\n#lieux\n\n{\n __naya-main-prompt/locations-outside__ in the background, __weather-lighting/exterior*__ \n | at the __naya-main-prompt/locations-inside__, __weather-lighting/interior*__  \n}",
+      "populated_text": "   An pov overhead selfie, HIGH ANGLE, OUTSTRETCHED ARM , a woman (with four breasts:1.3),\n s2ms8ng, huge breasts,firm breasts rounded breasts, perky breasts,\n tanned skin,\n  long hair, ultra-straight light golden brown hair, middle part, blunt ends, silky shine,\n  \nlooking at the viewer,\n wearing a a black oversized_t-shirt, high-waisted black denim_skirt, black thigh-high_socks, black ankle_boots, matching silver bracelet\n  , ,\n \n\n  \n   A serene beach with palm trees and crystal clear waters, pointillism oil painting, Daffodil, energetic, Klee, A blustery day with gusts of wind whipping through the air \n in the background, cool blue morning shadows \n ",
+      "mode": "populate",
+      "seed": [
+        "625",
+        2
+      ],
+      "Select to add Wildcard": "Select the Wildcard to add to the text"
+    },
+    "class_type": "ImpactWildcardProcessor",
+    "_meta": {
+      "title": "ImpactWildcardProcessor"
+    }
+  },
+  "545": {
+    "inputs": {
+      "model_name": "sam_vit_b_01ec64.pth",
+      "device_mode": "Prefer GPU"
+    },
+    "class_type": "SAMLoader",
+    "_meta": {
+      "title": "SAMLoader (Impact)"
+    }
+  },
+  "550": {
+    "inputs": {
+      "model_name": "bbox/face_yolov8m.pt"
+    },
+    "class_type": "UltralyticsDetectorProvider",
+    "_meta": {
+      "title": "UltralyticsDetectorProvider"
+    }
+  },
+  "552": {
+    "inputs": {
+      "text": "s2ms8ng, (teen face, young, skinny, innoncent,cute :1.6)\n(blue eyes:1.6)\nporcelain-smooth flawless skin, black eyelashes\n,smile, tanned, \n\n(sun-kissed rose-bronze baby-skin complexion, delicate rosy cheek flush:1.1)\n\n#(Playful wink with a subtle brow raise:1.3)\n\n#Face\npuffy lips, glossy lips, big lips",
+      "clip": [
+        "595",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Adetailer # 1 Positive"
+    }
+  },
+  "553": {
+    "inputs": {
+      "guide_size": 1024,
+      "guide_size_for": true,
+      "max_size": 1024,
+      "seed": [
+        "625",
+        2
+      ],
+      "steps": 24,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 0.3500000000000001,
+      "feather": 5,
+      "noise_mask": true,
+      "force_inpaint": true,
+      "bbox_threshold": 0.5,
+      "bbox_dilation": 10,
+      "bbox_crop_factor": 3,
+      "sam_detection_hint": "center-1",
+      "sam_dilation": 0,
+      "sam_threshold": 0.9400000000000002,
+      "sam_bbox_expansion": 0,
+      "sam_mask_hint_threshold": 0.7,
+      "sam_mask_hint_use_negative": "False",
+      "drop_size": 10,
+      "wildcard": "",
+      "cycle": 1,
+      "inpaint_model": false,
+      "noise_mask_feather": 20,
+      "tiled_encode": false,
+      "tiled_decode": false,
+      "image": [
+        "600",
+        0
+      ],
+      "model": [
+        "595",
+        0
+      ],
+      "clip": [
+        "595",
+        1
+      ],
+      "vae": [
+        "52",
+        0
+      ],
+      "positive": [
+        "552",
+        0
+      ],
+      "negative": [
+        "597",
+        0
+      ],
+      "bbox_detector": [
+        "550",
+        0
+      ],
+      "sam_model_opt": [
+        "545",
+        0
+      ],
+      "segm_detector_opt": [
+        "550",
+        1
+      ]
+    },
+    "class_type": "FaceDetailer",
+    "_meta": {
+      "title": "Adetailer #1"
+    }
+  },
+  "555": {
+    "inputs": {
+      "filename_prefix": "Flux05-AD1",
+      "images": [
+        "553",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Image with Adetailer #1"
+    }
+  },
+  "576": {
+    "inputs": {
+      "lora_name": "flux/Detailed_Hands-000001.safetensors",
+      "strength_model": 1,
+      "strength_clip": 1,
+      "model": [
+        "322",
+        0
+      ],
+      "clip": [
+        "322",
+        1
+      ]
+    },
+    "class_type": "Lora Loader",
+    "_meta": {
+      "title": "Lora Loader"
+    }
+  },
+  "589": {
+    "inputs": {
+      "width": [
+        "591",
+        0
+      ],
+      "height": [
+        "592",
+        0
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Empty Latent Image"
+    }
+  },
+  "591": {
+    "inputs": {
+      "value": 1080
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int"
+    }
+  },
+  "592": {
+    "inputs": {
+      "value": 1920
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int"
+    }
+  },
+  "595": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": true,
+        "lora": "flux/Samsung_UltraReal.safetensors",
+        "strength": 0.8
+      },
+      "lora_2": {
+        "on": true,
+        "lora": "flux/Adriana-Lima.safetensors",
+        "strength": 1
+      },
+      "lora_3": {
+        "on": false,
+        "lora": "flux/Olivia-Dunne.safetensors",
+        "strength": 0.35
+      },
+      "lora_4": {
+        "on": false,
+        "lora": "flux/celeb/Hashimoto.safetensors",
+        "strength": 1
+      },
+      "lora_5": {
+        "on": false,
+        "lora": "flux/Hand v2.safetensors",
+        "strength": 0.9
+      },
+      "lora_6": {
+        "on": false,
+        "lora": "flux/amateurphoto-v6-forcu.safetensors",
+        "strength": 0.7
+      },
+      "lora_7": {
+        "on": false,
+        "lora": "flux/breast-size2.safetensors",
+        "strength": 1.5
+      },
+      "lora_8": {
+        "on": false,
+        "lora": "flux/pyros_pmi.safetensors",
+        "strength": 0.8
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "12",
+        0
+      ],
+      "clip": [
+        "94",
+        0
+      ]
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)"
+    }
+  },
+  "597": {
+    "inputs": {
+      "text": "",
+      "clip": [
+        "595",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)"
+    }
+  },
+  "600": {
+    "inputs": {
+      "bbox_model_name": "bbox/face_yolov8m.pt",
+      "bbox_threshold": 0.5000000000000001,
+      "bbox_dilation": 10,
+      "bbox_crop_factor": 9.200000000000001,
+      "bbox_drop_size": 10,
+      "sam_model_name": "sam_vit_b_01ec64.pth",
+      "sam_dilation": 0,
+      "sam_threshold": 0.93,
+      "bbox_expansion": 0,
+      "mask_hint_threshold": 0.7000000000000002,
+      "mask_hint_use_negative": "False",
+      "morphology_operation": "erode",
+      "morphology_distance": 3,
+      "blur_radius": 9,
+      "sigma_factor": 1,
+      "image": [
+        "51",
+        0
+      ],
+      "swapped_image": [
+        "610",
+        0
+      ]
+    },
+    "class_type": "ReActorMaskHelper",
+    "_meta": {
+      "title": "ReActor 🌌 Masking Helper"
+    }
+  },
+  "605": {
+    "inputs": {
+      "image": "64785942f5d9ba3ff7dfebc75a9bf4b0.jpg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "608": {
+    "inputs": {
+      "faceswap_weight": "75%",
+      "input_image": [
+        "51",
+        0
+      ],
+      "source_image": [
+        "605",
+        0
+      ]
+    },
+    "class_type": "ReActorSetWeight",
+    "_meta": {
+      "title": "ReActor 🌌 Set Face Swap Weight"
+    }
+  },
+  "609": {
+    "inputs": {
+      "enabled": false,
+      "boost_model": "GPEN-BFR-512.onnx",
+      "interpolation": "Bicubic",
+      "visibility": 1,
+      "codeformer_weight": 1,
+      "restore_with_main_after": false
+    },
+    "class_type": "ReActorFaceBoost",
+    "_meta": {
+      "title": "ReActor 🌌 Face Booster"
+    }
+  },
+  "610": {
+    "inputs": {
+      "enabled": true,
+      "swap_model": "inswapper_128.onnx",
+      "facedetection": "retinaface_resnet50",
+      "face_restore_model": "GPEN-BFR-512.onnx",
+      "face_restore_visibility": 1,
+      "codeformer_weight": 0,
+      "detect_gender_input": "female",
+      "detect_gender_source": "female",
+      "input_faces_index": "0",
+      "source_faces_index": "0",
+      "console_log_level": 1,
+      "input_image": [
+        "608",
+        0
+      ],
+      "face_model": [
+        "608",
+        1
+      ],
+      "face_boost": [
+        "609",
+        0
+      ]
+    },
+    "class_type": "ReActorFaceSwap",
+    "_meta": {
+      "title": "ReActor 🌌 Fast Face Swap"
+    }
+  },
+  "625": {
+    "inputs": {
+      "number_type": "integer",
+      "minimum": 0,
+      "maximum": 0,
+      "seed": {{ $('When Executed by Another Workflow').first().json.seed }}
+    },
+    "class_type": "Random Number",
+    "_meta": {
+      "title": "Random Number"
+    }
+  }
+}

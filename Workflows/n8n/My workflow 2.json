@@ -1,0 +1,84 @@
+{
+  "createdAt": "2025-08-17T22:08:11.347Z",
+  "updatedAt": "2025-08-28T15:40:26.000Z",
+  "id": "DQTdLfvxbMCmYLbs",
+  "name": "My workflow 2",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "84ab845e-2775-445e-9504-f657c8aeb48e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "testname",
+              "value": "testvalue"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "testname",
+              "value": "testvalue"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "803262f0-3d03-4565-88f2-c824cff6d804",
+      "name": "HTTP Request"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "906b7632-dc1e-48d1-bd43-fd3f98509852",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-17T22:08:11.353Z",
+      "updatedAt": "2025-08-17T22:08:11.353Z",
+      "role": "workflow:owner",
+      "workflowId": "DQTdLfvxbMCmYLbs",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

@@ -1,0 +1,324 @@
+{
+  "createdAt": "2025-08-21T22:27:03.532Z",
+  "updatedAt": "2025-08-22T01:18:37.000Z",
+  "id": "m25GrQZaFtKrjtMZ",
+  "name": "Get Transcript Video",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        16
+      ],
+      "id": "bdb00868-4da3-4fe4-8c90-ee128ebfdb60",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "10Db_TdCdaphvMmmu0Lpt08F2B3qnHj_4PxrblO-2uL0",
+          "mode": "list",
+          "cachedResultName": "luna_pmms",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10Db_TdCdaphvMmmu0Lpt08F2B3qnHj_4PxrblO-2uL0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10Db_TdCdaphvMmmu0Lpt08F2B3qnHj_4PxrblO-2uL0/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -448,
+        16
+      ],
+      "id": "4e90eb48-b29d-4504-a13a-77f32916f188",
+      "name": "getvideo id",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6f3vIymT5f1MFRYi",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -224,
+        16
+      ],
+      "id": "3fa5acec-1485-442e-9b5c-13ca956a8ea3",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d7245d26-9b9d-46e9-89f9-0540a050c807",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        32
+      ],
+      "id": "61799d5b-8876-404f-be01-f5f9c67ade68",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "10Db_TdCdaphvMmmu0Lpt08F2B3qnHj_4PxrblO-2uL0",
+          "mode": "list",
+          "cachedResultName": "luna_pmms",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10Db_TdCdaphvMmmu0Lpt08F2B3qnHj_4PxrblO-2uL0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10Db_TdCdaphvMmmu0Lpt08F2B3qnHj_4PxrblO-2uL0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "VideoId": "={{ $('Loop Over Items').item.json.VideoId }}",
+            "text": "={{ $json.text }}"
+          },
+          "matchingColumns": [
+            "VideoId"
+          ],
+          "schema": [
+            {
+              "id": "VideoId",
+              "displayName": "VideoId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        224,
+        320
+      ],
+      "id": "2e64d1fd-2b85-46f9-87a1-546e7a3a4d3c",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6f3vIymT5f1MFRYi",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.supadata.ai/v1/transcript?url=https://www.instagram.com/p/{{ $json.VideoId }}/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "sd_42ae59ebfe1eff6f8e27a46ae7194dc1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        -128
+      ],
+      "id": "02c965c7-0486-4a0e-bb93-4c98c9514bd9",
+      "name": "Get Transcript",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const content = $input.first().json.content || [];\n\nconst text = content\n  .map(x => x?.text)\n  .filter(Boolean)\n  .join(' ')\n  .replace(/\\s+([?!:;,.])/g, '$1') // optionnel: nettoie les espaces avant la ponctuation\n  .trim();\n\nreturn [{ json: { text } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        112
+      ],
+      "id": "c81d4d21-7216-4a4a-a3bd-377ddde7a133",
+      "name": "Concat all text"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "getvideo id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getvideo id": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transcript": {
+      "main": [
+        [
+          {
+            "node": "Concat all text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Concat all text": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "5a9be6d3-44b8-44b6-8f89-65b77b886fa2",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-21T22:27:03.543Z",
+      "updatedAt": "2025-08-21T22:27:03.543Z",
+      "role": "workflow:owner",
+      "workflowId": "m25GrQZaFtKrjtMZ",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

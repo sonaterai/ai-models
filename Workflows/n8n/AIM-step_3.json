@@ -1,0 +1,258 @@
+{
+  "createdAt": "2025-07-14T23:42:34.044Z",
+  "updatedAt": "2025-07-16T21:46:45.000Z",
+  "id": "xs9A3dwAFCxiy78n",
+  "name": "AIM-step_3",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "image_path"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -672,
+        0
+      ],
+      "id": "186f48bd-4f0c-4126-86ff-096b4c49d591",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "workflow": "={\n  \"175\": {\n    \"inputs\": {\n      \"width\": 0,\n      \"height\": [\n        \"399\",\n        2\n      ],\n      \"interpolation\": \"lanczos\",\n      \"method\": \"keep proportion\",\n      \"condition\": \"always\",\n      \"multiple_of\": 0,\n      \"image\": [\n        \"240\",\n        0\n      ]\n    },\n    \"class_type\": \"ImageResize+\",\n    \"_meta\": {\n      \"title\": \"🔧 Image Resize\"\n    }\n  },\n  \"181\": {\n    \"inputs\": {\n      \"direction\": \"right\",\n      \"match_image_size\": true,\n      \"image1\": [\n        \"182\",\n        0\n      ],\n      \"image2\": [\n        \"184\",\n        0\n      ]\n    },\n    \"class_type\": \"ImageConcanate\",\n    \"_meta\": {\n      \"title\": \"Image Concatenate\"\n    }\n  },\n  \"182\": {\n    \"inputs\": {\n      \"mask\": [\n        \"402\",\n        0\n      ]\n    },\n    \"class_type\": \"MaskToImage\",\n    \"_meta\": {\n      \"title\": \"Convertir le masque en image\"\n    }\n  },\n  \"184\": {\n    \"inputs\": {\n      \"width\": [\n        \"175\",\n        1\n      ],\n      \"height\": [\n        \"175\",\n        2\n      ],\n      \"batch_size\": 1,\n      \"color\": 0\n    },\n    \"class_type\": \"EmptyImage\",\n    \"_meta\": {\n      \"title\": \"ImageVide\"\n    }\n  },\n  \"185\": {\n    \"inputs\": {\n      \"channel\": \"red\",\n      \"image\": [\n        \"181\",\n        0\n      ]\n    },\n    \"class_type\": \"ImageToMask\",\n    \"_meta\": {\n      \"title\": \"Convertir Image en Masque\"\n    }\n  },\n  \"214\": {\n    \"inputs\": {\n      \"samples\": [\n        \"346\",\n        0\n      ],\n      \"vae\": [\n        \"338\",\n        0\n      ]\n    },\n    \"class_type\": \"VAEDecode\",\n    \"_meta\": {\n      \"title\": \"VAE Decode\"\n    }\n  },\n  \"221\": {\n    \"inputs\": {\n      \"noise_mask\": true,\n      \"positive\": [\n        \"345\",\n        0\n      ],\n      \"negative\": [\n        \"404\",\n        0\n      ],\n      \"vae\": [\n        \"338\",\n        0\n      ],\n      \"pixels\": [\n        \"323\",\n        0\n      ],\n      \"mask\": [\n        \"403\",\n        0\n      ]\n    },\n    \"class_type\": \"InpaintModelConditioning\",\n    \"_meta\": {\n      \"title\": \"InpaintModelConditioning\"\n    }\n  },\n  \"228\": {\n    \"inputs\": {\n      \"width\": [\n        \"399\",\n        1\n      ],\n      \"height\": [\n        \"399\",\n        2\n      ],\n      \"x\": 0,\n      \"y\": 0,\n      \"image\": [\n        \"214\",\n        0\n      ]\n    },\n    \"class_type\": \"ImageCrop\",\n    \"_meta\": {\n      \"title\": \"Rogner l'image\"\n    }\n  },\n  \"239\": {\n    \"inputs\": {\n      \"image\": \"{{ $json.filename_tofaceswap }}\"\n    },\n    \"class_type\": \"LoadImage\",\n    \"_meta\": {\n      \"title\": \"Charger Image\"\n    }\n  },\n  \"240\": {\n    \"inputs\": {\n      \"image\": \"{{ $json.filename_face_base }}\"\n    },\n    \"class_type\": \"LoadImage\",\n    \"_meta\": {\n      \"title\": \"Cleopatre Face (NE pas toucher)\"\n    }\n  },\n  \"323\": {\n    \"inputs\": {\n      \"direction\": \"right\",\n      \"match_image_size\": true,\n      \"image1\": [\n        \"399\",\n        0\n      ],\n      \"image2\": [\n        \"175\",\n        0\n      ]\n    },\n    \"class_type\": \"ImageConcanate\",\n    \"_meta\": {\n      \"title\": \"Image Concatenate\"\n    }\n  },\n  \"337\": {\n    \"inputs\": {\n      \"PowerLoraLoaderHeaderWidget\": {\n        \"type\": \"PowerLoraLoaderHeaderWidget\"\n      },\n      \"lora_1\": {\n        \"on\": true,\n        \"lora\": \"comfyui_portrait_lora64.safetensors\",\n        \"strength\": 1\n      },\n      \"lora_2\": {\n        \"on\": true,\n        \"lora\": \"FLUX.1-Turbo-Alpha.safetensors\",\n        \"strength\": 1\n      },\n      \"lora_3\": {\n        \"on\": false,\n        \"lora\": \"aidmaRealisticSkin-FLUX-v0.1.safetensors\",\n        \"strength\": 0.6\n      },\n      \"➕ Add Lora\": \"\",\n      \"model\": [\n        \"340\",\n        0\n      ],\n      \"clip\": [\n        \"341\",\n        0\n      ]\n    },\n    \"class_type\": \"Power Lora Loader (rgthree)\",\n    \"_meta\": {\n      \"title\": \"Power Lora Loader (rgthree)\"\n    }\n  },\n  \"338\": {\n    \"inputs\": {\n      \"vae_name\": \"ae.safetensors\"\n    },\n    \"class_type\": \"VAELoader\",\n    \"_meta\": {\n      \"title\": \"Charger VAE\"\n    }\n  },\n  \"340\": {\n    \"inputs\": {\n      \"unet_name\": \"flux1-fill-dev.safetensors\",\n      \"weight_dtype\": \"default\"\n    },\n    \"class_type\": \"UNETLoader\",\n    \"_meta\": {\n      \"title\": \"Charger Modèle Diffusion\"\n    }\n  },\n  \"341\": {\n    \"inputs\": {\n      \"clip_name1\": \"clip_l.safetensors\",\n      \"clip_name2\": \"t5xxl_fp16.safetensors\",\n      \"type\": \"flux\",\n      \"device\": \"default\"\n    },\n    \"class_type\": \"DualCLIPLoader\",\n    \"_meta\": {\n      \"title\": \"ChargeurDualCLIP\"\n    }\n  },\n  \"343\": {\n    \"inputs\": {\n      \"text\": \"Add the face in [image1] perfectly to the mask in [image2]\",\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"clip\": [\n        \"341\",\n        0\n      ]\n    },\n    \"class_type\": \"CLIPTextEncode\",\n    \"_meta\": {\n      \"title\": \"CLIP Text Encode (Prompt)\"\n    }\n  },\n  \"345\": {\n    \"inputs\": {\n      \"guidance\": 50,\n      \"conditioning\": [\n        \"343\",\n        0\n      ]\n    },\n    \"class_type\": \"FluxGuidance\",\n    \"_meta\": {\n      \"title\": \"GuidageFlux\"\n    }\n  },\n  \"346\": {\n    \"inputs\": {\n      \"seed\": {{ $('getSeed').first().json.seed_face }},\n      \"steps\": 13,\n      \"cfg\": 1,\n      \"sampler_name\": \"euler_ancestral\",\n      \"scheduler\": \"normal\",\n      \"denoise\": 1,\n      \"model\": [\n        \"337\",\n        0\n      ],\n      \"positive\": [\n        \"221\",\n        0\n      ],\n      \"negative\": [\n        \"221\",\n        1\n      ],\n      \"latent_image\": [\n        \"221\",\n        2\n      ]\n    },\n    \"class_type\": \"KSampler\",\n    \"_meta\": {\n      \"title\": \"KSampler\"\n    }\n  },\n  \"399\": {\n    \"inputs\": {\n      \"width\": 1024,\n      \"height\": 1024,\n      \"interpolation\": \"lanczos\",\n      \"method\": \"keep proportion\",\n      \"condition\": \"downscale if bigger\",\n      \"multiple_of\": 0,\n      \"image\": [\n        \"411\",\n        1\n      ]\n    },\n    \"class_type\": \"ImageResize+\",\n    \"_meta\": {\n      \"title\": \"🔧 Image Resize\"\n    }\n  },\n  \"402\": {\n    \"inputs\": {\n      \"width\": [\n        \"399\",\n        1\n      ],\n      \"height\": [\n        \"399\",\n        2\n      ],\n      \"keep_proportions\": true,\n      \"upscale_method\": \"bicubic\",\n      \"crop\": \"disabled\",\n      \"mask\": [\n        \"411\",\n        2\n      ]\n    },\n    \"class_type\": \"ResizeMask\",\n    \"_meta\": {\n      \"title\": \"Resize Mask\"\n    }\n  },\n  \"403\": {\n    \"inputs\": {\n      \"kernel_size\": 30,\n      \"sigma\": 10,\n      \"mask\": [\n        \"185\",\n        0\n      ]\n    },\n    \"class_type\": \"ImpactGaussianBlurMask\",\n    \"_meta\": {\n      \"title\": \"Gaussian Blur Mask\"\n    }\n  },\n  \"404\": {\n    \"inputs\": {\n      \"conditioning\": [\n        \"343\",\n        0\n      ]\n    },\n    \"class_type\": \"ConditioningZeroOut\",\n    \"_meta\": {\n      \"title\": \"ConditioningZeroOut\"\n    }\n  },\n  \"411\": {\n    \"inputs\": {\n      \"context_expand_pixels\": 0,\n      \"context_expand_factor\": 1,\n      \"fill_mask_holes\": true,\n      \"blur_mask_pixels\": 16,\n      \"invert_mask\": false,\n      \"blend_pixels\": 16,\n      \"rescale_algorithm\": \"bicubic\",\n      \"mode\": \"forced size\",\n      \"force_width\": 1024,\n      \"force_height\": 1024,\n      \"rescale_factor\": 1,\n      \"min_width\": 1024,\n      \"min_height\": 1024,\n      \"max_width\": 768,\n      \"max_height\": 768,\n      \"padding\": 32,\n      \"image\": [\n        \"435\",\n        0\n      ],\n      \"mask\": [\n        \"437\",\n        0\n      ]\n    },\n    \"class_type\": \"InpaintCrop\",\n    \"_meta\": {\n      \"title\": \"(OLD 💀, use the new ✂️ Inpaint Crop node)\"\n    }\n  },\n  \"412\": {\n    \"inputs\": {\n      \"rescale_algorithm\": \"bislerp\",\n      \"stitch\": [\n        \"411\",\n        0\n      ],\n      \"inpainted_image\": [\n        \"228\",\n        0\n      ]\n    },\n    \"class_type\": \"InpaintStitch\",\n    \"_meta\": {\n      \"title\": \"(OLD 💀, use the new ✂️ Inpaint Stitch node)\"\n    }\n  },\n  \"413\": {\n    \"inputs\": {\n      \"filename_prefix\": \"AceFaceSwap/Faceswap\",\n      \"images\": [\n        \"412\",\n        0\n      ]\n    },\n    \"class_type\": \"SaveImage\",\n    \"_meta\": {\n      \"title\": \"Enregistrer Image\"\n    }\n  },\n  \"428\": {\n    \"inputs\": {\n      \"max_faces\": 10,\n      \"min_confidence\": 0.20000000000000004,\n      \"resolution\": 1024,\n      \"image\": [\n        \"435\",\n        0\n      ]\n    },\n    \"class_type\": \"MediaPipe-FaceMeshPreprocessor\",\n    \"_meta\": {\n      \"title\": \"MediaPipe Face Mesh\"\n    }\n  },\n  \"429\": {\n    \"inputs\": {\n      \"crop_factor\": 3,\n      \"bbox_fill\": false,\n      \"crop_min_size\": 50,\n      \"drop_size\": 1,\n      \"dilation\": 0,\n      \"face\": true,\n      \"mouth\": false,\n      \"left_eyebrow\": false,\n      \"left_eye\": false,\n      \"left_pupil\": false,\n      \"right_eyebrow\": false,\n      \"right_eye\": false,\n      \"right_pupil\": false,\n      \"image\": [\n        \"428\",\n        0\n      ]\n    },\n    \"class_type\": \"MediaPipeFaceMeshToSEGS\",\n    \"_meta\": {\n      \"title\": \"MediaPipe FaceMesh to SEGS\"\n    }\n  },\n  \"430\": {\n    \"inputs\": {\n      \"segs\": [\n        \"429\",\n        0\n      ]\n    },\n    \"class_type\": \"SegsToCombinedMask\",\n    \"_meta\": {\n      \"title\": \"SEGS to MASK (combined)\"\n    }\n  },\n  \"431\": {\n    \"inputs\": {\n      \"segs\": [\n        \"429\",\n        0\n      ]\n    },\n    \"class_type\": \"ImpactSEGSToMaskList\",\n    \"_meta\": {\n      \"title\": \"SEGS to Mask List\"\n    }\n  },\n  \"432\": {\n    \"inputs\": {\n      \"select\": 1,\n      \"sel_mode\": true,\n      \"input1\": [\n        \"430\",\n        0\n      ],\n      \"input2\": [\n        \"431\",\n        0\n      ]\n    },\n    \"class_type\": \"ImpactSwitch\",\n    \"_meta\": {\n      \"title\": \"Switch (Any)\"\n    }\n  },\n  \"434\": {\n    \"inputs\": {\n      \"mask\": [\n        \"437\",\n        0\n      ]\n    },\n    \"class_type\": \"MaskToImage\",\n    \"_meta\": {\n      \"title\": \"Convertir le masque en image\"\n    }\n  },\n  \"435\": {\n    \"inputs\": {\n      \"width\": 1024,\n      \"height\": 1920,\n      \"upscale_method\": \"nearest-exact\",\n      \"keep_proportion\": \"resize\",\n      \"pad_color\": \"0, 0, 0\",\n      \"crop_position\": \"center\",\n      \"divisible_by\": 2,\n      \"device\": \"cpu\",\n      \"image\": [\n        \"239\",\n        0\n      ]\n    },\n    \"class_type\": \"ImageResizeKJv2\",\n    \"_meta\": {\n      \"title\": \"Resize Image v2\"\n    }\n  },\n  \"437\": {\n    \"inputs\": {\n      \"expand\": -15,\n      \"incremental_expandrate\": 0,\n      \"tapered_corners\": true,\n      \"flip_input\": false,\n      \"blur_radius\": 2,\n      \"lerp_alpha\": 1,\n      \"decay_factor\": 1,\n      \"fill_holes\": false,\n      \"mask\": [\n        \"432\",\n        0\n      ]\n    },\n    \"class_type\": \"GrowMaskWithBlur\",\n    \"_meta\": {\n      \"title\": \"Grow Mask With Blur\"\n    }\n  }\n}",
+        "outputFormat": "png"
+      },
+      "type": "n8n-nodes-comfyui.comfyui",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3a3c0f02-5cb5-4bff-a932-e612101471e9",
+      "name": "ComfyUI",
+      "credentials": {
+        "comfyUIApi": {
+          "id": "smPuzH8AwjK3HQSC",
+          "name": "ComfyUI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4b8I2Djy45K8xwnX",
+          "mode": "list",
+          "cachedResultName": "Base-Comfyui-Upload-Image"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "={{ $('When Executed by Another Workflow').item.json.image_path }}"
+          },
+          "matchingColumns": [
+            "image"
+          ],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "c9ae2059-b72b-4b2e-8160-34d2405daf32",
+      "name": "Upload face to face swapp1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2d331ed-29f8-426d-a0ca-50f467bd6a48",
+              "name": "filename_tofaceswap",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "c89deb6f-b6fc-4a71-892e-e108ed343c9e",
+              "name": "filename_face_base",
+              "value": "face-base.png",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "ed1f0683-c828-4241-9847-a0d5277ba4ac",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/faceswaped/{{ $('getSeed').first().json.seed }}-03-faceswap.png",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cdb1f723-e169-49f4-8715-9238320d530e",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "command": "=mv {{ $('When Executed by Another Workflow').first().json.image_path }} /images/output/done/"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        704,
+        0
+      ],
+      "id": "a0ff4283-77f9-4b33-a459-bddcb98097e0",
+      "name": "Move Upscaled => Done"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    seed: $input.first().json.image_path.split('/').pop().split('-')[0],\n    seed_face: Math.floor(Math.random() * 100000000000000)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        0
+      ],
+      "id": "b88f9cdd-447d-42a8-b941-0831d2dce36e",
+      "name": "getSeed"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "getSeed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload face to face swapp1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "ComfyUI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComfyUI": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Move Upscaled => Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getSeed": {
+      "main": [
+        [
+          {
+            "node": "Upload face to face swapp1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "image_path": "/images/output/upscaled/6829773454923-02-upscale.png"
+        }
+      }
+    ]
+  },
+  "versionId": "07c0ecc9-e60c-4692-be32-478a647ad1e8",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-07-14T23:42:34.049Z",
+      "updatedAt": "2025-07-14T23:42:34.049Z",
+      "role": "workflow:owner",
+      "workflowId": "xs9A3dwAFCxiy78n",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

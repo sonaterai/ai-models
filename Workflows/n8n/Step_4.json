@@ -1,0 +1,299 @@
+{
+  "createdAt": "2025-07-15T11:42:59.348Z",
+  "updatedAt": "2025-07-16T21:52:09.000Z",
+  "id": "QJq2RfDcbLwr6EMj",
+  "name": "Step_4",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflow": "={\n  \"1\": {\n    \"inputs\": {\n      \"model_name\": \"bbox/face_yolov8m.pt\"\n    },\n    \"class_type\": \"UltralyticsDetectorProvider\",\n    \"_meta\": {\n      \"title\": \"UltralyticsDetectorProvider\"\n    }\n  },\n  \"3\": {\n    \"inputs\": {\n      \"model_name\": \"sam_vit_b_01ec64.pth\",\n      \"device_mode\": \"AUTO\"\n    },\n    \"class_type\": \"SAMLoader\",\n    \"_meta\": {\n      \"title\": \"SAMLoader (Impact)\"\n    }\n  },\n  \"4\": {\n    \"inputs\": {\n      \"guide_size\": 512,\n      \"guide_size_for\": true,\n      \"max_size\": 1024,\n      \"seed\": {{ $json.generationItems.seed }},\n      \"steps\": 30,\n      \"cfg\": 7,\n      \"sampler_name\": \"dpmpp_sde\",\n      \"scheduler\": \"normal\",\n      \"denoise\": 0.20000000000000004,\n      \"feather\": 20,\n      \"noise_mask\": true,\n      \"force_inpaint\": true,\n      \"bbox_threshold\": 0.5,\n      \"bbox_dilation\": 10,\n      \"bbox_crop_factor\": 3,\n      \"sam_detection_hint\": \"center-1\",\n      \"sam_dilation\": 0,\n      \"sam_threshold\": 0.93,\n      \"sam_bbox_expansion\": 0,\n      \"sam_mask_hint_threshold\": 0.7,\n      \"sam_mask_hint_use_negative\": \"False\",\n      \"drop_size\": 10,\n      \"wildcard\": \"\",\n      \"cycle\": 1,\n      \"inpaint_model\": false,\n      \"noise_mask_feather\": 20,\n      \"tiled_encode\": false,\n      \"tiled_decode\": false,\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"image\": [\n        \"40\",\n        0\n      ],\n      \"model\": [\n        \"8\",\n        0\n      ],\n      \"clip\": [\n        \"8\",\n        1\n      ],\n      \"vae\": [\n        \"7\",\n        2\n      ],\n      \"positive\": [\n        \"9\",\n        2\n      ],\n      \"negative\": [\n        \"8\",\n        2\n      ],\n      \"bbox_detector\": [\n        \"1\",\n        0\n      ],\n      \"sam_model_opt\": [\n        \"3\",\n        0\n      ]\n    },\n    \"class_type\": \"FaceDetailer\",\n    \"_meta\": {\n      \"title\": \"FaceDetailer\"\n    }\n  },\n  \"7\": {\n    \"inputs\": {\n      \"ckpt_name\": \"illustriousRealismBy_v10VAE.safetensors\"\n    },\n    \"class_type\": \"Checkpoint Loader with Name (Image Saver)\",\n    \"_meta\": {\n      \"title\": \"Checkpoint Loader with Name (Image Saver)\"\n    }\n  },\n  \"8\": {\n    \"inputs\": {\n      \"wildcard_text\": \"(worst quality, bad quality, lowres, bad fingers, extra fingers, extra legs, missing legs, missing fingers:1.4), monochrome, error, bad anatomy, username, artist name, text, split view, low detail skin, censored, bar censored, child, big areolas, CyberRealistic_Negative_PONY_V2, bad teeth, low detail, small breasts, tan lines, watermark, disfigured limbs, chubby, fat, flat ass, (bad eyes, disfigured pupils), bad lips, cleft chin, moles, implant scars,) (nose piercing, nose ring, nose stud, septum piercing,jewelry, piercing:1.3)\\n\\n(freckle :1.4)\\n\\n(abs, muscular:1.3) (visible ribs:1.3) (fat, soft belly rolls, slight fat rolls:1.2) (tanlines:1.3)\\n(car:1.1)\\n\\n(big nose, wide nostrils, exaggerated muzzle, shiny nose, distortion, swollen nose)\\n\\nvisible pores, harsh shadows, cakey foundation, heavy contour, wrinkles, blemishes,\",\n      \"populated_text\": \"(worst quality, bad quality, lowres, bad fingers, extra fingers, extra legs, missing legs, missing fingers:1.4), monochrome, error, bad anatomy, username, artist name, text, split view, low detail skin, censored, bar censored, child, big areolas, CyberRealistic_Negative_PONY_V2, bad teeth, low detail, small breasts, tan lines, watermark, disfigured limbs, chubby, fat, flat ass, (bad eyes, disfigured pupils), bad lips, cleft chin, moles, implant scars,) (nose piercing, nose ring, nose stud, septum piercing,jewelry, piercing:1.3)\\n\\n(freckle :1.4)\\n\\n(abs, muscular:1.3) (visible ribs:1.3) (fat, soft belly rolls, slight fat rolls:1.2) (tanlines:1.3)\\n(car:1.1)\\n\\n(big nose, wide nostrils, exaggerated muzzle, shiny nose, distortion, swollen nose)\\n\\nvisible pores, harsh shadows, cakey foundation, heavy contour, wrinkles, blemishes,\",\n      \"mode\": \"populate\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": 477668074787241,\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"model\": [\n        \"9\",\n        0\n      ],\n      \"clip\": [\n        \"9\",\n        1\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Negative WildcardEncode\"\n    }\n  },\n  \"9\": {\n    \"inputs\": {\n      \"wildcard_text\": \"Ultra-realistic beauty portrait of a young woman with perfectly poreless porcelain-smooth baby skin, gentle sun-kissed warmth, barely-there makeup (translucent lip balm, hint of peach blush), soft diffused daylight, 85 mm lens, delicate back-glow, high-resolution 8 k, Vogue-style clean beauty, minimal retouch\\n\\n(sun-kissed rose-bronze baby-skin complexion, delicate rosy cheek flush:1.05)\\n\\n(light blue eyes, deep ocean blue eyes:1)\\n(porcelain-smooth flawless skin, black eyeliner,long eyelashes, mascara, black eyelashes :1)\\n\\n#(Playful wink with a subtle brow raise:1.3)\\n\\n(sparkling eyes:1.5)\\n\\n({\\n|Soft closed-lip smile\\n|Playful wink\\n|Warm open-mouth smile\\n|Mid-laugh grin\\n|Relaxed pout\\n|Serene eyes-closed smile\\n|Subtle brow raise with a closed-mouth smile\\n|Slight lip bite\\n}:1.2)\\n\\n#Face\\n(tiny nose, pointy nose,:1.2) perfect lips, blonde hair, realistic hair, \\n\\n(puffy lips:1.2), (glossy lips, big lips:1.2)\",\n      \"populated_text\": \"Ultra-realistic beauty portrait of a young woman with perfectly poreless porcelain-smooth baby skin, gentle sun-kissed warmth, barely-there makeup (translucent lip balm, hint of peach blush), soft diffused daylight, 85 mm lens, delicate back-glow, high-resolution 8 k, Vogue-style clean beauty, minimal retouch\\n\\n(sun-kissed rose-bronze baby-skin complexion, delicate rosy cheek flush:1.05)\\n\\n(light blue eyes, deep ocean blue eyes:1)\\n(porcelain-smooth flawless skin, black eyeliner,long eyelashes, mascara, black eyelashes :1)\\n \\n(sparkling eyes:1.5)\\n\\n(Serene eyes-closed smile\\n:1.2)\\n (tiny nose, pointy nose,:1.2) perfect lips, blonde hair, realistic hair, \\n\\n(puffy lips:1.2), (glossy lips, big lips:1.2)\",\n      \"mode\": \"populate\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": {{ $json.generationItems.seed }},\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"model\": [\n        \"7\",\n        0\n      ],\n      \"clip\": [\n        \"7\",\n        1\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Positive WildcardEncode\"\n    }\n  },\n  \"40\": {\n    \"inputs\": {\n      \"image\": \"{{ $('Upload face to face swapp1').first().json.name }}\"\n    },\n    \"class_type\": \"LoadImage\",\n    \"_meta\": {\n      \"title\": \"Charger Image\"\n    }\n  },\n  \"54\": {\n    \"inputs\": {\n      \"model_name\": \"sam_vit_b_01ec64.pth\",\n      \"device_mode\": \"AUTO\"\n    },\n    \"class_type\": \"SAMLoader\",\n    \"_meta\": {\n      \"title\": \"SAMLoader (Impact)\"\n    }\n  },\n  \"55\": {\n    \"inputs\": {\n      \"model_name\": \"bbox/Eyes.pt\"\n    },\n    \"class_type\": \"UltralyticsDetectorProvider\",\n    \"_meta\": {\n      \"title\": \"UltralyticsDetectorProvider\"\n    }\n  },\n  \"57\": {\n    \"inputs\": {\n      \"bbox_threshold\": 0.5,\n      \"bbox_dilation\": 0,\n      \"crop_factor\": 3,\n      \"drop_size\": 10,\n      \"sub_threshold\": 0.5,\n      \"sub_dilation\": 0,\n      \"sub_bbox_expansion\": 0,\n      \"sam_mask_hint_threshold\": 0.7,\n      \"post_dilation\": 0,\n      \"bbox_detector\": [\n        \"55\",\n        0\n      ],\n      \"image\": [\n        \"4\",\n        0\n      ],\n      \"sam_model_opt\": [\n        \"54\",\n        0\n      ]\n    },\n    \"class_type\": \"ImpactSimpleDetectorSEGS\",\n    \"_meta\": {\n      \"title\": \"Simple Detector (SEGS)\"\n    }\n  },\n  \"58\": {\n    \"inputs\": {\n      \"segs\": [\n        \"57\",\n        0\n      ]\n    },\n    \"class_type\": \"SegsToCombinedMask\",\n    \"_meta\": {\n      \"title\": \"SEGS to MASK (combined)\"\n    }\n  },\n  \"59\": {\n    \"inputs\": {\n      \"wildcard_text\": \"ultra detailed eyes, realistic eyes, perfect eyes, masterpiece, ultra detailed, best quality,\\n\\n#Yeux Vert (obligatoire)\\n(light blue eyes, deep ocean blue eyes:1.1)\\n(sparkling eyes:1.3)\\n(black eyeliner,long eyelashes, mascara, black eyelashes :1.4)\",\n      \"populated_text\": \"ultra detailed eyes, realistic eyes, perfect eyes, masterpiece, ultra detailed, best quality,\\n (light blue eyes, deep ocean blue eyes:1.1)\\n(sparkling eyes:1.3)\\n(black eyeliner,long eyelashes, mascara, black eyelashes :1.4)\",\n      \"mode\": \"populate\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": 430752965644526,\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"model\": [\n        \"67\",\n        0\n      ],\n      \"clip\": [\n        \"67\",\n        1\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Eyes Positive WildcardEncode\"\n    }\n  },\n  \"60\": {\n    \"inputs\": {\n      \"noise_mask\": true,\n      \"positive\": [\n        \"59\",\n        2\n      ],\n      \"negative\": [\n        \"68\",\n        2\n      ],\n      \"vae\": [\n        \"67\",\n        2\n      ],\n      \"pixels\": [\n        \"61\",\n        1\n      ],\n      \"mask\": [\n        \"61\",\n        2\n      ]\n    },\n    \"class_type\": \"InpaintModelConditioning\",\n    \"_meta\": {\n      \"title\": \"InpaintModelConditioning\"\n    }\n  },\n  \"61\": {\n    \"inputs\": {\n      \"downscale_algorithm\": \"bilinear\",\n      \"upscale_algorithm\": \"bicubic\",\n      \"preresize\": false,\n      \"preresize_mode\": \"ensure minimum resolution\",\n      \"preresize_min_width\": 1024,\n      \"preresize_min_height\": 1024,\n      \"preresize_max_width\": 16384,\n      \"preresize_max_height\": 16384,\n      \"mask_fill_holes\": true,\n      \"mask_expand_pixels\": 0,\n      \"mask_invert\": false,\n      \"mask_blend_pixels\": 32,\n      \"mask_hipass_filter\": 0.1,\n      \"extend_for_outpainting\": false,\n      \"extend_up_factor\": 1,\n      \"extend_down_factor\": 1,\n      \"extend_left_factor\": 1,\n      \"extend_right_factor\": 1,\n      \"context_from_mask_extend_factor\": 1.2,\n      \"output_resize_to_target_size\": true,\n      \"output_target_width\": 512,\n      \"output_target_height\": 512,\n      \"output_padding\": \"32\",\n      \"image\": [\n        \"4\",\n        0\n      ],\n      \"mask\": [\n        \"58\",\n        0\n      ]\n    },\n    \"class_type\": \"InpaintCropImproved\",\n    \"_meta\": {\n      \"title\": \"✂️ Inpaint Crop (Improved)\"\n    }\n  },\n  \"62\": {\n    \"inputs\": {\n      \"seed\": 659696157590917,\n      \"steps\": 30,\n      \"cfg\": 4,\n      \"sampler_name\": \"dpmpp_sde\",\n      \"scheduler\": \"normal\",\n      \"denoise\": 0.28,\n      \"model\": [\n        \"68\",\n        0\n      ],\n      \"positive\": [\n        \"60\",\n        0\n      ],\n      \"negative\": [\n        \"60\",\n        1\n      ],\n      \"latent_image\": [\n        \"60\",\n        2\n      ]\n    },\n    \"class_type\": \"KSampler\",\n    \"_meta\": {\n      \"title\": \"KSampler\"\n    }\n  },\n  \"63\": {\n    \"inputs\": {\n      \"stitcher\": [\n        \"61\",\n        0\n      ],\n      \"inpainted_image\": [\n        \"64\",\n        0\n      ]\n    },\n    \"class_type\": \"InpaintStitchImproved\",\n    \"_meta\": {\n      \"title\": \"✂️ Inpaint Stitch (Improved)\"\n    }\n  },\n  \"64\": {\n    \"inputs\": {\n      \"samples\": [\n        \"62\",\n        0\n      ],\n      \"vae\": [\n        \"67\",\n        2\n      ]\n    },\n    \"class_type\": \"VAEDecode\",\n    \"_meta\": {\n      \"title\": \"VAE Decode\"\n    }\n  },\n  \"67\": {\n    \"inputs\": {\n      \"ckpt_name\": \"illustriousRealismBy_v10VAE.safetensors\"\n    },\n    \"class_type\": \"Checkpoint Loader with Name (Image Saver)\",\n    \"_meta\": {\n      \"title\": \"Checkpoint Loader with Name (Image Saver)\"\n    }\n  },\n  \"68\": {\n    \"inputs\": {\n      \"wildcard_text\": \"(worst quality, bad quality, lowres, bad fingers, extra fingers, extra legs, missing legs, missing fingers:1.4), monochrome, error, bad anatomy, username, artist name, text, split view, low detail skin, censored, bar censored, child, big areolas, CyberRealistic_Negative_PONY_V2, bad teeth, low detail, small breasts, tan lines, watermark, disfigured limbs, chubby, fat, flat ass, (bad eyes, disfigured pupils), bad lips, cleft chin, moles, implant scars,) (nose piercing, nose ring, nose stud, septum piercing,jewelry, piercing:1.3)\\n\\n(abs, muscular:1.3) (visible ribs:1.3) (fat, soft belly rolls, slight fat rolls:1.2) (tanlines:1.3)\\n(car:1.1)\\n\\n(big nose, wide nostrils, exaggerated muzzle, shiny nose, distortion, swollen nose)\\n\\nthin bangs, wispy bangs, short bangs, see-through bangs, light fringe, bangs above eyebrows\",\n      \"populated_text\": \"(worst quality, bad quality, lowres, bad fingers, extra fingers, extra legs, missing legs, missing fingers:1.4), monochrome, error, bad anatomy, username, artist name, text, split view, low detail skin, censored, bar censored, child, big areolas, CyberRealistic_Negative_PONY_V2, bad teeth, low detail, small breasts, tan lines, watermark, disfigured limbs, chubby, fat, flat ass, (bad eyes, disfigured pupils), bad lips, cleft chin, moles, implant scars,) (nose piercing, nose ring, nose stud, septum piercing,jewelry, piercing:1.3)\\n\\n(abs, muscular:1.3) (visible ribs:1.3) (fat, soft belly rolls, slight fat rolls:1.2) (tanlines:1.3)\\n(car:1.1)\\n\\n(big nose, wide nostrils, exaggerated muzzle, shiny nose, distortion, swollen nose)\\n\\nthin bangs, wispy bangs, short bangs, see-through bangs, light fringe, bangs above eyebrows\",\n      \"mode\": \"populate\",\n      \"Select to add LoRA\": \"Select the LoRA to add to the text\",\n      \"Select to add Wildcard\": \"Select the Wildcard to add to the text\",\n      \"seed\": 160962168346871,\n      \"speak_and_recognation\": {\n        \"__value__\": [\n          false,\n          true\n        ]\n      },\n      \"model\": [\n        \"59\",\n        0\n      ],\n      \"clip\": [\n        \"59\",\n        1\n      ]\n    },\n    \"class_type\": \"ImpactWildcardEncode\",\n    \"_meta\": {\n      \"title\": \"Negative WildcardEncode\"\n    }\n  },\n  \"69\": {\n    \"inputs\": {\n      \"images\": [\n        \"63\",\n        0\n      ]\n    },\n    \"class_type\": \"PreviewImage\",\n    \"_meta\": {\n      \"title\": \"Aperçu Image\"\n    }\n  }\n}",
+        "outputFormat": "png"
+      },
+      "type": "n8n-nodes-comfyui.comfyui",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        192
+      ],
+      "id": "391dcca8-f710-45bd-8614-c5ce3a2df074",
+      "name": "ComfyUI",
+      "credentials": {
+        "comfyUIApi": {
+          "id": "smPuzH8AwjK3HQSC",
+          "name": "ComfyUI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/final/{{ $('getSeed').first().json.seed }}-04-{{ $('Loop_step').item.json.generationItems.imageIndex }}-final.png",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        192
+      ],
+      "id": "34aae230-60cc-4263-8977-86497f803540",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "command": "=mv {{ $('getSeed').item.json.image_path }} /images/output/done/"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        32
+      ],
+      "id": "26cf8be9-6bef-4644-9c0a-30b6e4e9d5be",
+      "name": "Move Upscaled => Done"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Créer un array de 50 items pour la génération séquentielle\nconst generationItems = [];\n\nfor (let i = 0; i < 4; i++) {\n  generationItems.push({\n      imageIndex: i,\n      seed: Math.floor(Math.random() * 100000000000000)\n  });\n}\nreturn {'generationItems':generationItems};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1376,
+        176
+      ],
+      "id": "f50eebd1-3fb2-4d90-8f8a-a8fab92dd8b5",
+      "name": "Create Generation Queue"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "files, generationItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        176
+      ],
+      "id": "a98f9960-447a-4f18-862d-a0cb542bdd45",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -912,
+        176
+      ],
+      "id": "764d957d-62dd-4771-9214-d351fc3083e2",
+      "name": "Loop_step"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "image"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1984,
+        176
+      ],
+      "id": "e38c6e1f-dbdc-4cfc-be78-ef5faf9d8d60",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4b8I2Djy45K8xwnX",
+          "mode": "list",
+          "cachedResultName": "Base-Comfyui-Upload-Image"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "={{ $json.image_path }}"
+          },
+          "matchingColumns": [
+            "image"
+          ],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -1584,
+        176
+      ],
+      "id": "368ab6cb-cf3a-4275-a58e-21b07523e7ac",
+      "name": "Upload face to face swapp1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    seed: $input.first().json.image.split('/').pop().split('-')[0],\n    image_path: $input.first().json.image\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1792,
+        176
+      ],
+      "id": "07a24e32-e958-429f-8d88-0213f4079b73",
+      "name": "getSeed"
+    }
+  ],
+  "connections": {
+    "ComfyUI": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Loop_step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Generation Queue": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Loop_step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "getSeed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getSeed": {
+      "main": [
+        [
+          {
+            "node": "Upload face to face swapp1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload face to face swapp1": {
+      "main": [
+        [
+          {
+            "node": "Create Generation Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop_step": {
+      "main": [
+        [
+          {
+            "node": "Move Upscaled => Done",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ComfyUI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "image": "/images/output/faceswaped/6829773454923-03-faceswap.png"
+        }
+      }
+    ]
+  },
+  "versionId": "b25ff96e-776d-4043-adce-e6ce9bdac379",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-07-15T11:42:59.352Z",
+      "updatedAt": "2025-07-15T11:42:59.352Z",
+      "role": "workflow:owner",
+      "workflowId": "QJq2RfDcbLwr6EMj",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

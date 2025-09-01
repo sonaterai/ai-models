@@ -1,0 +1,967 @@
+{
+  "createdAt": "2025-08-21T08:48:34.535Z",
+  "updatedAt": "2025-08-28T12:43:53.000Z",
+  "id": "pwQbDPY4154dOoNl",
+  "name": "AIM-Video Wrapper base Video ( API + UPSCALE  + Store )",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "r2nVJXfezt4rRMvx",
+          "mode": "list",
+          "cachedResultName": "API-Wavespeed Generate Videos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "={{ $('Start').item.json.path }}",
+            "prompt": "={{ $('Start').item.json.prompt }}"
+          },
+          "matchingColumns": [
+            "path",
+            "prompt"
+          ],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        -160
+      ],
+      "name": "Call API-Wavespeed Generate Videos",
+      "id": "d2cbff9b-1677-432f-8a38-360b74543986"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "path",
+              "type": "any"
+            },
+            {
+              "name": "prompt",
+              "type": "any"
+            },
+            {
+              "name": "batchId",
+              "type": "any"
+            },
+            {
+              "name": "idVideo",
+              "type": "any"
+            },
+            {
+              "name": "data",
+              "type": "any"
+            },
+            {
+              "name": "hasVoice",
+              "type": "boolean"
+            },
+            {
+              "name": "text_voice_soft"
+            },
+            {
+              "name": "text_voice_hot"
+            },
+            {
+              "name": "indexVideo"
+            }
+          ]
+        }
+      },
+      "id": "c05d94e8-a885-4870-abc1-0900a04e63c6",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -624,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "38376196-b534-4306-8093-f1edec2e886b",
+              "leftValue": "={{ $('Start').item.json.hasVoice }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -288,
+        -160
+      ],
+      "id": "c5fc79d4-4382-4aa2-8b14-443654db70b5",
+      "name": "need Voice ?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "0Qe1h6JCXd3UbPkJ",
+          "mode": "list",
+          "cachedResultName": "WRAPPER SOUND (SOUND / SOUND EFFECT / LIPSYNC)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "hasSoundEffect": false,
+            "idVideo": "={{ $('Start').item.json.idVideo }}",
+            "text_voice": "=h.{{ $('Start').item.json.text_voice_hot }}",
+            "batchId": "={{ $('Start').item.json.batchId }}",
+            "url_video": "={{ $('Call API-Wavespeed Generate Videos').item.json.url_video[0] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "hasSoundEffect",
+              "displayName": "hasSoundEffect",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "idVideo",
+              "displayName": "idVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "text_voice",
+              "displayName": "text_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "url_video",
+              "displayName": "url_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        -400
+      ],
+      "id": "d5a28109-813c-4f2d-9a56-eafb33d1874d",
+      "name": "WRAPPER VOICE"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e129851-68ba-4c8b-a3ce-7a36fe1eacfe",
+              "name": "url_video",
+              "value": "={{ $json.url_video }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        -400
+      ],
+      "id": "8e99a5cf-6150-48ba-9c06-7dc5fcb09d10",
+      "name": "Set UrlVideo"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01938017-9758-4da7-a8b2-310d277355db",
+              "name": "=url_video",
+              "value": "={{ $('Call API-Wavespeed Generate Videos').item.json.url_video[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        192,
+        -96
+      ],
+      "id": "ad742fe4-b590-47e2-bafe-6147e6297c85",
+      "name": "Set UrlVideo2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "0Qe1h6JCXd3UbPkJ",
+          "mode": "list",
+          "cachedResultName": "WRAPPER SOUND (SOUND / SOUND EFFECT / LIPSYNC)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "hasSoundEffect": false,
+            "idVideo": "={{ $('Start').item.json.idVideo }}",
+            "text_voice": "=h.{{ $('Start').item.json.text_voice_soft }}",
+            "batchId": "={{ $('Start').item.json.batchId }}",
+            "url_video": "={{ $('Call API-Wavespeed Generate Videos').item.json.url_video[0] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "hasSoundEffect",
+              "displayName": "hasSoundEffect",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "idVideo",
+              "displayName": "idVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "text_voice",
+              "displayName": "text_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "url_video",
+              "displayName": "url_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        -704
+      ],
+      "id": "3dc0436c-e9b8-4930-9475-e1f9db108c05",
+      "name": "WRAPPER VOICE1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e129851-68ba-4c8b-a3ce-7a36fe1eacfe",
+              "name": "url_video",
+              "value": "={{ $json.url_video }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        -704
+      ],
+      "id": "1189ea0c-a6cd-4983-bc00-509f94011983",
+      "name": "Set UrlVideo1"
+    },
+    {
+      "parameters": {
+        "content": "## HOT VOICE\n\n",
+        "height": 288,
+        "width": 512,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -480
+      ],
+      "id": "567db915-9839-4280-8557-17738be6bcdb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## SOFT VOICE\n\n",
+        "height": 288,
+        "width": 512,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -784
+      ],
+      "id": "6c50a92e-cb71-4cfb-a2e3-2f2b8d6d5290",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "6lOHGh55WcnVcym3",
+          "mode": "list",
+          "cachedResultName": "AIM-Video Store"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "urlVideo": "={{ $json.url_video }}",
+            "batchId": "={{ $('Start').item.json.batchId }}",
+            "idVideo": "={{ $('Start').item.json.idVideo }}",
+            "prompt": "={{ $('Start').item.json.prompt }}",
+            "indexVideo": "={{ $('Start').item.json.indexVideo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "urlVideo",
+              "displayName": "urlVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "idVideo",
+              "displayName": "idVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "driveDirID",
+              "displayName": "driveDirID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "indexVideo",
+              "displayName": "indexVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        -96
+      ],
+      "id": "3e643e0d-a03a-49e5-a8a5-58b1eebbd843",
+      "name": "Store Video1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "mRsmi3IaaEwQdaxO",
+          "mode": "list",
+          "cachedResultName": "Upscal Video"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url_video": "={{ $json.url_video }}"
+          },
+          "matchingColumns": [
+            "path"
+          ],
+          "schema": [
+            {
+              "id": "url_video",
+              "displayName": "url_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        -96
+      ],
+      "id": "eaba259f-76a6-4ee1-9105-72d2ff08e5f1",
+      "name": "Upscale Video1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "mRsmi3IaaEwQdaxO",
+          "mode": "list",
+          "cachedResultName": "Upscal Video"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url_video": "={{ $json.url_video }}"
+          },
+          "matchingColumns": [
+            "path"
+          ],
+          "schema": [
+            {
+              "id": "url_video",
+              "displayName": "url_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        -400
+      ],
+      "id": "40a09b84-3686-4231-945f-3cd66b1dc645",
+      "name": "Upscale Video"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "6lOHGh55WcnVcym3",
+          "mode": "list",
+          "cachedResultName": "AIM-Video Store"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "urlVideo": "={{ $json.url_video }}",
+            "batchId": "={{ $('Start').item.json.batchId }}",
+            "idVideo": "={{ $('Start').item.json.idVideo }}-hot",
+            "prompt": "={{ $('Start').item.json.prompt }}",
+            "indexVideo": "={{ $('Start').item.json.indexVideo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "urlVideo",
+              "displayName": "urlVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "idVideo",
+              "displayName": "idVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "driveDirID",
+              "displayName": "driveDirID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "indexVideo",
+              "displayName": "indexVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        -400
+      ],
+      "id": "e80fd6b2-20ab-48cb-961d-9067eb65d35c",
+      "name": "Store Video"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "mRsmi3IaaEwQdaxO",
+          "mode": "list",
+          "cachedResultName": "Upscal Video"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url_video": "={{ $json.url_video }}"
+          },
+          "matchingColumns": [
+            "path"
+          ],
+          "schema": [
+            {
+              "id": "url_video",
+              "displayName": "url_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        -704
+      ],
+      "id": "655a9fc1-208d-4bd1-9693-2ae2f1dc6805",
+      "name": "Upscale Video2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "6lOHGh55WcnVcym3",
+          "mode": "list",
+          "cachedResultName": "AIM-Video Store"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "urlVideo": "={{ $json.url_video }}",
+            "batchId": "={{ $('Start').item.json.batchId }}",
+            "idVideo": "={{ $('Start').item.json.idVideo }}-soft",
+            "prompt": "={{ $('Start').item.json.prompt }}",
+            "indexVideo": "={{ $('Start').item.json.indexVideo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "batchId",
+              "displayName": "batchId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "urlVideo",
+              "displayName": "urlVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "idVideo",
+              "displayName": "idVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "driveDirID",
+              "displayName": "driveDirID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "indexVideo",
+              "displayName": "indexVideo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        -704
+      ],
+      "id": "259c719a-238b-4d99-a8b5-31f4dc1079bf",
+      "name": "Store Video2"
+    }
+  ],
+  "connections": {
+    "Call API-Wavespeed Generate Videos": {
+      "main": [
+        [
+          {
+            "node": "need Voice ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Call API-Wavespeed Generate Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "need Voice ?": {
+      "main": [
+        [
+          {
+            "node": "WRAPPER VOICE",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WRAPPER VOICE1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set UrlVideo2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WRAPPER VOICE": {
+      "main": [
+        [
+          {
+            "node": "Set UrlVideo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set UrlVideo2": {
+      "main": [
+        [
+          {
+            "node": "Upscale Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set UrlVideo": {
+      "main": [
+        [
+          {
+            "node": "Upscale Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WRAPPER VOICE1": {
+      "main": [
+        [
+          {
+            "node": "Set UrlVideo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set UrlVideo1": {
+      "main": [
+        [
+          {
+            "node": "Upscale Video2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upscale Video1": {
+      "main": [
+        [
+          {
+            "node": "Store Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upscale Video": {
+      "main": [
+        [
+          {
+            "node": "Store Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upscale Video2": {
+      "main": [
+        [
+          {
+            "node": "Store Video2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "Start": [
+      {
+        "json": {
+          "path": "/images/assets/test-video-voice.png",
+          "batchId": "test-voice",
+          "idVideo": "17-56330894509082-02-final",
+          "prompt": "Handheld phone-style, slight camera shake. the model performs a tiktok dance that makes her four large, soft breasts bounce and sway dramatically. They move with realistic soft-body physics, gravity, and inertia, shifting, jiggling, and rebounding with delayed motion. Her clothing reacts as well, stretching, rippling, and bouncing in sync with every jump. Her hair and body move slightly with each jolt. She looks into the camera with a gaze full of desire and intensity, her eyes locked in with slow, seductive focus, lips slightly parted, expressing silent craving through micro-expressions and charged eye contact.",
+          "hasVoice": true,
+          "text_voice_soft": "SOFT If she won’t tease you at work, maybe I should. Imagine my little secret landing in your phone, making you squirm at your desk. Want me to prove it?",
+          "text_voice_hot": "HOT BABY, please fuck me now, im so wet Matthieu, i need you...",
+          "indexVideo": "gen-1"
+        }
+      }
+    ]
+  },
+  "versionId": "46ac04e5-2b82-4799-b9df-6df1bfd453d7",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-21T08:48:34.543Z",
+      "updatedAt": "2025-08-21T08:48:34.543Z",
+      "role": "workflow:owner",
+      "workflowId": "pwQbDPY4154dOoNl",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

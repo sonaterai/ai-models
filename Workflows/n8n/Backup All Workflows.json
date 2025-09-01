@@ -1,0 +1,194 @@
+{
+  "createdAt": "2025-08-28T15:40:53.880Z",
+  "updatedAt": "2025-08-28T16:00:05.000Z",
+  "id": "PsccU3UoKLPEU6Wj",
+  "name": "Backup All Workflows",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "28603e7c-7780-4945-a8a8-6cdc627e2a62",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "filters": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        176,
+        0
+      ],
+      "id": "3c7591da-c345-49e0-b4c3-09589b7dc051",
+      "name": "Get many workflows",
+      "credentials": {
+        "n8nApi": {
+          "id": "3R68JRw7hvcTG3gK",
+          "name": "n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        384,
+        0
+      ],
+      "id": "bc64c98a-f4b7-4e9c-a20e-c5267a7d9fe0",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const obj = $input.first().json;\nconst jsonSting = JSON.stringify(obj,null,2);\n\nreturn [{\n  json: {\n    fileName: $input.first().json.name + \".json\",\n    rawJson: jsonSting\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        16
+      ],
+      "id": "a1786ced-6de0-4dd6-9b6b-d9071adef528",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "rawJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        16
+      ],
+      "id": "ef302bc2-d56c-4861-8690-36393c46f6c0",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/Workflows/n8n/{{ $('Code').item.json.fileName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        16
+      ],
+      "id": "6ebc0053-0b54-4ac0-adbe-b49ccd4d749c",
+      "name": "Read/Write Files from Disk"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many workflows": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "7b446334-9a3d-4f42-829e-cf0833c33dd3",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-28T15:40:53.883Z",
+      "updatedAt": "2025-08-28T15:40:53.883Z",
+      "role": "workflow:owner",
+      "workflowId": "PsccU3UoKLPEU6Wj",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

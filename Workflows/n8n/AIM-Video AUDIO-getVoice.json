@@ -1,0 +1,593 @@
+{
+  "createdAt": "2025-08-22T14:49:25.951Z",
+  "updatedAt": "2025-08-28T12:01:50.000Z",
+  "id": "ULHkAACZdge6zORl",
+  "name": "AIM-Video AUDIO-getVoice",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "prompt"
+            },
+            {
+              "name": "batchId"
+            },
+            {
+              "name": "index"
+            },
+            {
+              "name": "volumeVoice"
+            },
+            {
+              "name": "volumeBg"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -768,
+        -48
+      ],
+      "id": "00ef7dba-5a6f-413a-a9d6-4479eb9a2320",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        736
+      ],
+      "id": "ef0cdebb-c09c-4520-a67d-febf663f0765",
+      "name": "Wait1",
+      "webhookId": "7d0ab0bd-14fb-4ff5-a0c6-c8c9162621c1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "78a5d260-30ea-4c98-b4b8-448a66dd2bae",
+              "leftValue": "={{ $('Pooling audio').item.json.data.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        656
+      ],
+      "id": "fd938a64-9e29-48e9-9e7f-9bcfa02d541b",
+      "name": "isERROR"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Error gen video"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        544,
+        336
+      ],
+      "id": "cda608bc-c856-4d37-b5aa-14c8bced4706",
+      "name": "Stop and Error2"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        576
+      ],
+      "id": "211a31b9-63ab-4a9c-ba97-f50dd73508ef",
+      "name": "Wait",
+      "webhookId": "3c28f637-43d2-4563-a1ae-40b12976662a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bf2da7e6-ecb8-4f08-bf0f-e96ef12a16d3",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        560
+      ],
+      "id": "27eb2d1e-b377-493e-b92f-e1942e036d39",
+      "name": "is Success"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/FMy1UHL4BdLKOlqSWihT?output_format=mp3_44100_128",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"{{ $json.prompt }}\",\n  \"model_id\": \"eleven_multilingual_v2\",\n  \"voice_settings\": {\n    \"stability\": 1,\n    \"use_speaker_boost\": true,\n    \"similarity_boost\": 1,\n    \"style\": null,\n    \"speed\": 1.01\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        -48
+      ],
+      "id": "e938e131-948c-43db-bbcb-73597c288af7",
+      "name": "Start Generation API",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "v2gWnhmXvUXe0bif",
+          "name": "Wavespeed"
+        },
+        "httpHeaderAuth": {
+          "id": "QgROf8ZslX65ttAj",
+          "name": "ElevenLab"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d92cc42-c81c-4853-95ef-6b7fe58dc611",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=success",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        336
+      ],
+      "id": "a7a67157-14b9-4146-867f-bea51139ec90",
+      "name": "hasError"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9a9f74a-89fa-44f4-95ed-a3b6c593a34c",
+              "name": "url_sound_voice",
+              "value": "={{ $json.data.outputs[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        544
+      ],
+      "id": "db2581d0-42a6-41b9-9fd4-f9c343bc54a2",
+      "name": "Return url video"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.eachlabs.ai/v1/prediction/{{ $json.predictionID }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        48,
+        560
+      ],
+      "id": "f28faee8-30bf-4ab0-b394-b6e79a4a3e42",
+      "name": "Pooling audio",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "v2gWnhmXvUXe0bif",
+          "name": "Wavespeed"
+        },
+        "httpHeaderAuth": {
+          "id": "RumOsPteQlxNLCM3",
+          "name": "eachlabs.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/final/{{ $json.batchId }}/{{ $json.batchId }}-{{ $json.index }}.mpga",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -48
+      ],
+      "id": "2840e014-aaaf-4b59-824f-d28184c1fde4",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/images/output/final/{{ $('When Executed by Another Workflow').item.json.batchId }}/{{ $('When Executed by Another Workflow').item.json.batchId }}-{{ $('When Executed by Another Workflow').item.json.index }}-clean.mp3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -48
+      ],
+      "id": "1a0cb6e1-6f76-473f-8934-0f82a52ae6fb",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0fc71ae-5ec0-4cc5-8e77-77e19d080160",
+              "name": "url_sound",
+              "value": "={{ $('Upload file').item.json.webContentLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        304
+      ],
+      "id": "5dcbf7b8-f09c-4841-b701-60877a8eddb1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://file.io",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "value": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        688,
+        320
+      ],
+      "id": "d044db37-e043-47de-9a9a-2bde0a17aa6d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "ai-models-temp-files",
+        "fileName": "={{ $json.fileName }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -48
+      ],
+      "id": "86983144-0f26-42ed-8c04-44a8e76619c6",
+      "name": "Upload a file1",
+      "credentials": {
+        "s3": {
+          "id": "OsRUKLFNwa2j1mA2",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f157ba4b-e44f-4b35-a7a7-6dc7d66546d2",
+              "name": "url_voice",
+              "value": "=https://f005.backblazeb2.com/file/ai-models-temp-files/{{ $('Read/Write Files from Disk1').item.json.fileName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        -48
+      ],
+      "id": "63031082-fa1c-4a44-8cdf-409efde27da8",
+      "name": "getUrlVoice"
+    },
+    {
+      "parameters": {
+        "command": "=off=$(($(od -An -N2 -tu2 /dev/urandom | tr -d ' ') % 120)); ffmpeg -y -i {{ $json.fileName }} -stream_loop -1 -ss \"$off\" -i /images/assets/172307__klankbeeld__room-tone-windy-house-121220_00.wav -filter_complex \"[0:a]volume={{ $('When Executed by Another Workflow').item.json.volumeVoice }}dB,aresample=48000[a0];[1:a]aresample=48000,volume={{ $('When Executed by Another Workflow').item.json.volumeBg }}dB,asetpts=N/SR/TB[a1];[a0][a1]amix=inputs=2:duration=shortest:normalize=0[mix];[mix]alimiter=limit=0.99[out]\" -map \"[out]\" -ar 48000 -b:a 256k -shortest /images/output/final/{{ $json.batchId }}/{{ $json.batchId }}-{{ $json.index }}-clean.mp3\n\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -48
+      ],
+      "id": "f0784b76-5382-4b30-9d7c-2dfb7a6540b4",
+      "name": "setVolume & background noise"
+    }
+  ],
+  "connections": {
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Pooling audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "isERROR": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Pooling audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "is Success": {
+      "main": [
+        [
+          {
+            "node": "Return url video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "isERROR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Generation API": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hasError": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Start Generation API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pooling audio": {
+      "main": [
+        [
+          {
+            "node": "is Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "setVolume & background noise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Upload a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file1": {
+      "main": [
+        [
+          {
+            "node": "getUrlVoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "setVolume & background noise": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "prompt": "WAIT! Hey babe… you want to see my big titties?... All four of them… soft.., tempting.., made just for you... Subscribe now..., because I’m about to show everything...",
+          "batchId": "27-08-10h24",
+          "index": 1,
+          "volumeVoice": "-8",
+          "volumeBg": "+5"
+        }
+      }
+    ]
+  },
+  "versionId": "011099ef-cc67-4035-8e36-d5d26bc49d72",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-22T14:49:25.961Z",
+      "updatedAt": "2025-08-22T14:49:25.961Z",
+      "role": "workflow:owner",
+      "workflowId": "ULHkAACZdge6zORl",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

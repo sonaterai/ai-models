@@ -1,0 +1,315 @@
+{
+  "createdAt": "2025-08-26T10:13:13.617Z",
+  "updatedAt": "2025-08-28T12:02:18.000Z",
+  "id": "qn3zGAXbWhjuu6s8",
+  "name": "AIM Generate fanvue.json",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"imageIndex\": 1,\n    \"fanvueDescription\": \"...\"\n  },\n  {\n    \"imageIndex\": 2,\n    \"fanvueDescription\": \"...\"\n  }\n]\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2048,
+        112
+      ],
+      "id": "89f4a6d4-f61f-4d6e-b088-1f61fcae123e",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        128
+      ],
+      "id": "d1aab58c-fc78-4781-88e6-4cdc36af7285",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYnQqZKbZwhS1hpt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Start').item.json.generationItems }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "={{ $json.systemprompt_fanvue }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1856,
+        -144
+      ],
+      "id": "db2a3781-5add-4df3-9695-9a5a42d633c8",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/SystemPrompts/Naya-Fanvue-description.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        -144
+      ],
+      "id": "bf7cd133-ab93-4236-87cc-650eafec578f",
+      "name": "SS PROMPT FanVue Description Post"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "systemprompt_fanvue",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        -144
+      ],
+      "id": "8a80db3e-f8cf-48ac-ba7c-7a696f6b2d4d",
+      "name": "Extract SS Fanvue"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/images/output/final/{{ $('Start').item.json.batchId }}/fanvue.json",
+        "dataPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2576,
+        -144
+      ],
+      "id": "02167baa-7f46-4b36-96d1-295164f5e21f",
+      "name": "Read/Write Files from Disk3"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2368,
+        -144
+      ],
+      "id": "9e69e840-e4ea-4bc2-99c1-86245dadeddb",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "generationItems",
+              "type": "any"
+            },
+            {
+              "name": "batchId",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "6ae25cad-8aa0-4656-9535-44b737ae4864",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        1296,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-chat-latest",
+          "mode": "list",
+          "cachedResultName": "gpt-5-chat-latest"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1856,
+        32
+      ],
+      "id": "9a3da035-ba39-4b15-a732-f6234f23fa7a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "o77WXjuI6TqWUclO",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "577ae5e8-9e23-41fa-87c6-f6f01a8ddc12",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2208,
+        -144
+      ],
+      "id": "99bbf91d-16d4-4c92-ba49-208cac7c0044",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        []
+      ]
+    },
+    "SS PROMPT FanVue Description Post": {
+      "main": [
+        [
+          {
+            "node": "Extract SS Fanvue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Extract SS Fanvue": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk3": {
+      "main": [
+        []
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "SS PROMPT FanVue Description Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Start": [
+      {
+        "json": {
+          "generationItems": "imageIndex:2, prompt:She wears a sheer white robe, loosely tied at the waist. In a bright, sun-drenched bedroom with white linen sheets and a view of the ocean through an open door.",
+          "batchId": "26-08-09h19"
+        }
+      }
+    ]
+  },
+  "versionId": "186b49c2-8c8a-4025-a78a-914a846dc5e9",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-08-26T10:13:13.623Z",
+      "updatedAt": "2025-08-26T10:13:13.623Z",
+      "role": "workflow:owner",
+      "workflowId": "qn3zGAXbWhjuu6s8",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

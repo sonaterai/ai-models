@@ -1,0 +1,175 @@
+{
+  "createdAt": "2025-07-15T10:25:21.160Z",
+  "updatedAt": "2025-07-16T21:44:40.000Z",
+  "id": "4b8I2Djy45K8xwnX",
+  "name": "Base-Comfyui-Upload-Image",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "path"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -736,
+        16
+      ],
+      "id": "1bc55245-b67b-4a6d-86e4-c48a7ae6ebcd",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Extract from File1').item.json.data[0].url }}/upload/image ",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "image"
+            },
+            {
+              "name": "overwrite",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        32,
+        16
+      ],
+      "id": "76c6cd19-8b53-4e37-a947-5b140f23ff3e",
+      "name": "Upload base face"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/images/runpod.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        16
+      ],
+      "id": "8d33378b-9182-4226-bac6-61b8bd4197eb",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        16
+      ],
+      "id": "7a5e4430-af03-478b-9e17-8f1b1a2d0ba9",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('When Executed by Another Workflow').first().json.path }}",
+        "options": {
+          "dataPropertyName": "image"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        16
+      ],
+      "id": "c7872fdc-afc5-46d7-8251-dfe7ce2f6b03",
+      "name": "Read/Write Files from Disk"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Upload base face",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "path": "/images/output/faceswaped/6829773454923-03-faceswap.png"
+        }
+      }
+    ]
+  },
+  "versionId": "d8982a23-bbcb-408b-8511-6b30ea6247f6",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-07-15T10:25:21.165Z",
+      "updatedAt": "2025-07-15T10:25:21.165Z",
+      "role": "workflow:owner",
+      "workflowId": "4b8I2Djy45K8xwnX",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": []
+}

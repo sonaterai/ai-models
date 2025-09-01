@@ -1,0 +1,649 @@
+{
+  "createdAt": "2025-07-16T08:13:33.785Z",
+  "updatedAt": "2025-07-16T14:06:12.000Z",
+  "id": "xzCX0JXGhervobeQ",
+  "name": "Create a Pod",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        848
+      ],
+      "id": "d14d5fc1-74bd-4326-8a5a-3ccb51444225",
+      "name": "Wait Before ComfyUI Check",
+      "webhookId": "a1b2c3d4-e5f6-7890-wait-comfyui"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Préparer l'URL ComfyUI avec l'ID du pod\nconst podId = $input.first().json.pod.id;\n\nconst comfyuiData = {\n  ...$input.first().json, // Conserver toutes les infos du pod\n  comfyui: {\n    url: `https://${podId}-8000.proxy.runpod.net/prompt`,\n    url_base: `https://${podId}-8000.proxy.runpod.net`,\n    podId: podId,\n    attemptNumber: $input.first().json.comfyui?.attemptNumber || 1,\n    maxAttempts: 50, // Maximum 5 minutes d'attente (30 * 10 secondes)\n    startTime: $input.first().json.comfyui?.startTime || new Date().toISOString()\n  }\n};\n\nreturn [comfyuiData];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        848
+      ],
+      "id": "87127d15-7ecc-4cd5-8502-7943e5ff8051",
+      "name": "Prepare ComfyUI URL"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 201,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        944
+      ],
+      "id": "d50c1d9c-ffc7-42cd-a345-ccc87370a639",
+      "name": "Check Success2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extraction des informations du pod créé\nconst response = $input.first().json;\nconst podData = response.body;\n\nconst result = {\n  success: true,\n  message: \"✅ Pod créé avec succès!\",\n  pod: {\n    id: podData.id,\n    name: podData.name,\n    status: podData.desiredStatus,\n    machineId: podData.machineId\n  },\n  gpu: {\n    type: podData.gpu?.displayName || \"En attente d'attribution\",\n    count: podData.gpu?.count || podData.gpuCount,\n    allocated: podData.gpu ? true : false\n  },\n  pricing: {\n    costPerHour: parseFloat(podData.costPerHr || 0).toFixed(2) + \"$\",\n    adjustedCostPerHour: parseFloat(podData.adjustedCostPerHr || 0).toFixed(2) + \"$\"\n  },\n  network: {\n    publicIp: podData.publicIp || \"En cours d'attribution...\",\n    sshPort: podData.portMappings?.[\"22\"] || \"Non attribué\"\n  },\n  storage: {\n    networkVolumeId: podData.networkVolume?.id || \"u907aym3n3\",\n    networkVolumeName: podData.networkVolume?.name || \"Volume réseau\",\n    volumeSize: podData.volumeInGb + \" GB\",\n    containerDisk: podData.containerDiskInGb + \" GB\"\n  },\n  location: {\n    dataCenter: podData.machine?.dataCenterId || \"En cours d'attribution\",\n    location: podData.machine?.location || \"En cours d'attribution\"\n  },\n  template: {\n    id: podData.templateId || \"priygd9xbv\",\n    image: podData.image || \"Template personnalisé\"\n  },\n  createdAt: new Date().toISOString()\n};\n\nreturn [result];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        848
+      ],
+      "id": "81635104-1cf4-48fe-8853-b59220472235",
+      "name": "Format Success2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gestion et formatage des erreurs\nconst error = $input.first().json;\n\nconst errorDetails = {\n  success: false,\n  message: \"❌ Erreur lors de la création du pod\",\n  error: {\n    statusCode: error.statusCode || \"Unknown\",\n    message: error.message || error.body?.message || \"Erreur inconnue\",\n    type: error.body?.error || \"API_ERROR\"\n  },\n  details: error.body?.details || error.body || {},\n  troubleshooting: {\n    \"401\": \"Vérifiez votre clé API RunPod dans les credentials\",\n    \"402\": \"Crédit insuffisant sur votre compte RunPod\",\n    \"403\": \"Permissions insuffisantes pour cette action\",\n    \"404\": \"Template ou Network Volume ID introuvable\",\n    \"409\": \"Conflit - Un pod avec ce nom existe peut-être déjà\",\n    \"422\": \"Paramètres invalides - Vérifiez la configuration\",\n    \"500\": \"Erreur serveur RunPod - Réessayez plus tard\",\n    \"503\": \"Service temporairement indisponible\"\n  },\n  suggestion: \"\",\n  timestamp: new Date().toISOString()\n};\n\n// Ajouter une suggestion basée sur le code d'erreur\nif (errorDetails.troubleshooting[error.statusCode?.toString()]) {\n  errorDetails.suggestion = errorDetails.troubleshooting[error.statusCode.toString()];\n} else {\n  errorDetails.suggestion = \"Vérifiez les logs RunPod ou contactez le support\";\n}\n\n// Si c'est une erreur de GPU non disponible\nif (error.body?.message?.includes(\"GPU\") || error.body?.message?.includes(\"availability\")) {\n  errorDetails.suggestion = \"Les GPUs demandés ne sont pas disponibles. Essayez plus tard ou modifiez la liste des GPUs.\";\n}\n\nreturn [errorDetails];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        1040
+      ],
+      "id": "2a09b0ee-4193-4487-98b8-7ef9f265032d",
+      "name": "Format Error2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuration complète du Pod RunPod\nconst podConfig = {\n  // Nom du pod (modifiable)\n  name: $input.first().json.podName || \"Matthieu\",\n  \n  // IDs de configuration\n  templateId: \"priygd9xbv\",\n  networkVolumeId: \"u907aym3n3\",\n  \n  // Configuration GPU avec ordre de priorité\n  gpuTypeIds: [\n    \"NVIDIA L40S\",\n    \"NVIDIA RTX 6000 Ada Generation\", \n    \"NVIDIA GeForce RTX 4090\"\n  ],\n  gpuTypePriority: \"custom\",\n  gpuCount: $input.first().json.gpuCount || 1,\n  \n  // Configuration du cloud et stockage\n  cloudType: \"SECURE\",\n  containerDiskInGb: $input.first().json.containerDiskInGb || 50,\n  \n};\n\n// Retourner la configuration pour l'API\nreturn [{ json: podConfig }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        944
+      ],
+      "id": "e8cc4d7c-355a-43dd-ae76-0a58c72c438b",
+      "name": "Init Values2",
+      "notes": "Configuration centralisée:\n- Template ID: priygd9xbv\n- Network Volume: u907aym3n3\n- GPUs: L40S > RTX 6000 Ada > RTX 4090\n- Nom par défaut: Matthieu"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rest.runpod.io/v1/pods",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -288,
+        944
+      ],
+      "id": "8f792cad-c0eb-42d2-807e-eb5e272f0971",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeiX9s7JbpjmNBJw",
+          "name": "RunPod Auth"
+        },
+        "httpBearerAuth": {
+          "id": "k41wAmX2uxKCdru6",
+          "name": "RunPod - Bearer Auth account"
+        }
+      },
+      "notes": "Appel API RunPod pour créer le pod"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -688,
+        944
+      ],
+      "id": "a9750033-2b9c-4b9e-9a79-b5c3f9fb3d4a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Error Pod Creation"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        320,
+        1040
+      ],
+      "id": "77c64d4f-7016-4fdd-b2e8-c844c98faaca",
+      "name": "Cant create pod"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.comfyui.url }}",
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        752,
+        768
+      ],
+      "id": "60fd8b12-1156-4249-afe9-f8cf389aec96",
+      "name": "Check ComfyUI Status",
+      "continueOnFail": true,
+      "notes": "Vérifie si ComfyUI est prêt"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Vérifier si on a dépassé le nombre maximum de tentatives\nconst attemptNumber = $input.first().json.comfyui.attemptNumber;\nconst maxAttempts = $input.first().json.comfyui.maxAttempts;\n\nconsole.log(attemptNumber >= maxAttempts);\n\nif (attemptNumber >= maxAttempts) {\n  // Timeout - ComfyUI n'est pas prêt après 5 minutes\n  return [{\n    success: false,\n    message: \"⏱️ Timeout: ComfyUI n'est pas prêt après 5 minutes\",\n    data_error: {\n      type: \"COMFYUI_TIMEOUT\",\n      attempts: attemptNumber,\n      podId: $input.first().json.comfyui.podId,\n      lastError: $input.first().json.error || \"ComfyUI non accessible\"\n    },\n    pod: $input.first().json.pod,\n    suggestion: \"Le pod est créé mais ComfyUI met du temps à démarrer. Vérifiez manuellement ou attendez quelques minutes.\"\n  }];\n}\n\n// Sinon, préparer pour une nouvelle tentative\nconst data = $input.first().json;\ndata.comfyui.attemptNumber = attemptNumber + 1;\n\nreturn [data];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        944
+      ],
+      "id": "a360a5ed-e23d-40fe-8556-d848253324d3",
+      "name": "Check Retry Limit"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1488,
+        1056
+      ],
+      "id": "50268cac-c56e-4f8b-8061-17ffe212cb89",
+      "name": "Wait Before Retry",
+      "webhookId": "retry-wait-comfyui"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "timeout-check",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        944
+      ],
+      "id": "a4e9bd9c-0b85-4da4-8240-b047258c2e89",
+      "name": "Timeout?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ComfyUI est prêt - Formater la réponse finale\nconst data = $('Prepare ComfyUI URL').first().json;\nconst finalResult = {\n  success: true,\n  message: \"✅ Pod créé et ComfyUI prêt!\",\n  pod: data.pod,\n  gpu: data.gpu,\n  pricing: data.pricing,\n  network: data.network,\n  comfyui: {\n    status: \"ready\",\n    url: data.comfyui.url,\n    attempts: data.comfyui.attemptNumber,\n    timeToReady: Math.round((new Date() - new Date(data.comfyui.startTime)) / 1000) + \" secondes\"\n  },\n  readyAt: new Date().toISOString()\n};\nreturn {\n  url: data.comfyui.url_base\n}\n//return [finalResult];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        752
+      ],
+      "id": "2edb7942-35c0-4c08-99d1-36fc08d5019c",
+      "name": "Final Success"
+    },
+    {
+      "parameters": {
+        "errorMessage": "RunPod Create Timeout"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        944
+      ],
+      "id": "9ae4b563-efbd-47ea-9ed6-e22596f27dc4",
+      "name": "Stop on Timeout"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c9a7e454-fbc8-4877-a573-8c390ff4a4f7",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "eb3cd533-b72a-41f0-85b1-a7a9c34ebf60",
+              "leftValue": "={{ $json.body.exec_info.queue_remaining }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        768
+      ],
+      "id": "82690d2d-62a3-433a-9c3a-7f9960cece10",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1056,
+        944
+      ],
+      "id": "3349342b-5f61-4a40-a83c-0b2c42a46676",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://rest.runpod.io/v1/pods/{{ $json.pod.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1712,
+        960
+      ],
+      "id": "a6a9a603-82bf-4fcb-8afe-d7c19de8fa2b",
+      "name": "Delete Pod",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "k41wAmX2uxKCdru6",
+          "name": "RunPod - Bearer Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        752
+      ],
+      "id": "1bb57233-8258-4efe-8ee0-02ced9ea2792",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/images/runpod.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        752
+      ],
+      "id": "97df77cb-2bee-4319-b2e9-6f75c58f087f",
+      "name": "Read/Write Files from Disk"
+    }
+  ],
+  "connections": {
+    "Wait Before ComfyUI Check": {
+      "main": [
+        [
+          {
+            "node": "Prepare ComfyUI URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare ComfyUI URL": {
+      "main": [
+        [
+          {
+            "node": "Check ComfyUI Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check Success2": {
+      "main": [
+        [
+          {
+            "node": "Format Success2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Error2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Success2": {
+      "main": [
+        [
+          {
+            "node": "Wait Before ComfyUI Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error2": {
+      "main": [
+        [
+          {
+            "node": "Cant create pod",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Values2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Check Success2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Init Values2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check ComfyUI Status": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Retry Limit": {
+      "main": [
+        [
+          {
+            "node": "Timeout?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Retry": {
+      "main": [
+        [
+          {
+            "node": "Prepare ComfyUI URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timeout?": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete Pod",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Final Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Check Retry Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Pod": {
+      "main": [
+        [
+          {
+            "node": "Stop on Timeout",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop on Timeout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Success": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "c6ffdd9b-8388-46ef-a719-1bec680e1262",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-07-16T08:13:33.790Z",
+      "updatedAt": "2025-07-16T08:13:33.790Z",
+      "role": "workflow:owner",
+      "workflowId": "xzCX0JXGhervobeQ",
+      "projectId": "vEHljleximGCabv8"
+    }
+  ],
+  "tags": [
+    {
+      "createdAt": "2025-07-16T08:13:32.762Z",
+      "updatedAt": "2025-07-16T08:13:32.762Z",
+      "id": "A7E8WO0CZGwFSWm7",
+      "name": "runpod"
+    }
+  ]
+}

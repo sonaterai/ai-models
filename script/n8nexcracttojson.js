@@ -102,6 +102,37 @@ for (const socialFile of socialFiles) {
 
 }
 
+// === PARSING DU JSON PROMPT VIDEO ===
+// Récupérer et parser le fichier prompt_video.json du batch sélectionné
+let motionData = [];
+
+// Chercher le fichier prompt_video.json dans le batch
+const promptVideoFile = batchFiles.find(file => {
+  const fileName = file.name || '';
+  return fileName.endsWith('prompt_video.json');
+});
+
+if (promptVideoFile) {
+  try {
+    // Construire l'URL publique du fichier prompt_video.json
+    const promptVideoUrl = `https://storage.googleapis.com/${BUCKET_NAME}/${promptVideoFile.name}`;
+    
+    // Faire une requête GET pour récupérer le contenu
+    const response = await this.helpers.httpRequest({
+      method: 'GET',
+      url: promptVideoUrl,
+      json: true
+    });
+    
+    // Le contenu est un tableau d'objets avec index, prompt et motion
+    motionData = Array.isArray(response) ? response : [];
+    
+    console.log(`✅ Récupéré motion data: ${motionData.length} entrées`);
+  } catch (error) {
+    console.warn(`⚠️ Erreur lors de la récupération du prompt_video.json: ${error.message}`);
+  }
+}
+
 // Si toujours aucune donnée sociale, créer des données par défaut basées sur les fichiers trouvés
 if (socialData.length === 0 && socialFiles.length > 0) {
   console.warn('Aucun contenu social trouvé, création de données par défaut');
@@ -189,12 +220,32 @@ batchFiles.forEach(file => {
     genNumber = genMatch[1];
   }
   
+  // Chercher le motion correspondant dans motionData
+  let motion = null;
+  if (motionData.length > 0) {
+    // Le nom de fichier commence par l'index (ex: "0-89747069398689-02")
+    // On cherche dans motionData un index qui commence par cette même séquence
+    const motionEntry = motionData.find(entry => {
+      if (!entry.index) return false;
+      // Extraire les 3 premiers segments de l'index du motion data
+      const motionIndexParts = entry.index.split('-');
+      if (motionIndexParts.length < 3) return false;
+      const motionPrefix = `${motionIndexParts[0]}-${motionIndexParts[1]}-${motionIndexParts[2]}`;
+      return postId === motionPrefix;
+    });
+    
+    if (motionEntry) {
+      motion = motionEntry.motion;
+    }
+  }
+  
   videosByPost[postId].videos.push({
     id: `v${postNumber}_${indexInBatch}_${videoType}_gen${genNumber}`,
     url: videoUrl,
     fileName: fileNameOnly,
     type: videoType,
-    generation: genNumber
+    generation: genNumber,
+    motion: motion
   });
 });
 
@@ -258,7 +309,8 @@ const posts = Object.entries(videosByPost).map(([postId, postData]) => {
     videos: sortedVideos.map(v => ({
       id: v.id,
       url: v.url,
-      type: v.type
+      type: v.type,
+      motion: v.motion
     })),
     descriptions: descriptions
   };
@@ -285,7 +337,8 @@ posts.forEach((post, postIndex) => {
   const postVideos = post.videos.map(video => ({
     id: `v${globalVideoCounter++}`,
     url: video.url,
-    title: `Vidéo ${globalVideoCounter - 1}`
+    title: `Vidéo ${globalVideoCounter - 1}`,
+    motion: video.motion
   }));
 
   // Construire les descriptions pour ce post spécifique

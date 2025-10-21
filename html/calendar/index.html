@@ -84,88 +84,121 @@
             border: 2px solid #ffa726;
         }
 
-        .day-cell.day-many-posts {
-            background: rgba(76, 175, 80, 0.1);
-            border: 2px solid #4caf50;
-        }
-
-        .day-number {
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: var(--text);
-        }
-
-        .time-slots {
+        .platforms-grid {
             display: flex;
-            flex-direction: column;
-            gap: 4px;
+            flex-direction: row;
+            gap: 12px;
         }
 
-        .time-slot {
+        .platform-group {
             display: flex;
             align-items: center;
-            gap: 6px;
-            padding: 4px;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .slot-label {
-            font-size: 0.7rem;
-            font-weight: 500;
-            min-width: 20px;
-            color: var(--muted);
+            gap: 8px;
+            background: #1a1f2e;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
         }
 
         .platforms {
-            display: flex;
-            gap: 3px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            flex: 1;
+            width: 100%;
         }
 
-        .platform-icon {
-            width: 20px;
-            height: 20px;
-            border-radius: 4px;
+        .accounts-grid {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+            align-items: center;
+        }
+
+        .account-toggle {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 0.6rem;
-            font-weight: 600;
+            gap: 4px;
+            padding: 4px 8px;
+            background: #374151;
+            border: 2px solid transparent;
+            border-radius: 6px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            border: 1px solid transparent;
+            transition: all 0.2s;
+            color: #e8f0f8;
+            font-size: 0.8rem;
+            white-space: nowrap;
         }
 
         .platform-icon:hover {
             transform: scale(1.1);
-            border-color: var(--primary);
-        }
-
-        .platform-icon.insta {
-            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-            color: white;
-        }
-
-        .platform-icon.tiktok {
-            background: #000000;
-            color: white;
-        }
-
-        .platform-icon.youtube {
-            background: #ff0000;
-            color: white;
         }
 
         .platform-icon.scheduled {
-            box-shadow: 0 0 8px rgba(29, 185, 84, 0.6);
-            border-color: var(--success);
+            box-shadow: 0 0 0 2px #1db954;
+            border: 2px solid #1db954;
         }
 
-        /* Nouveaux styles pour les états des posts */
+        .platform-icon.scheduled::after {
+            content: '✓';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #1db954;
+            color: white;
+            font-size: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         .platform-icon.published {
-            box-shadow: 0 0 8px rgba(76, 175, 80, 0.8);
+            box-shadow: 0 0 0 2px #4caf50;
             border: 2px solid #4caf50;
-            background: rgba(76, 175, 80, 0.2) !important;
+        }
+
+        .platform-icon.published::after {
+            content: '✅';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #4caf50;
+            color: white;
+            font-size: 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .platform-icon.queued {
+            box-shadow: 0 0 0 2px #ffa726;
+            border: 2px solid #ffa726;
+        }
+
+        .platform-icon.queued::after {
+            content: '⏳';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #ffa726;
+            color: white;
+            font-size: 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .platform-icon {
             position: relative;
         }
 
@@ -263,6 +296,40 @@
             background: rgba(0, 133, 255, 0.1);
         }
 
+        /* Couleurs des plateformes */
+        .platform-icon.insta { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+        .platform-icon.tiktok { background: #000000; }
+        .platform-icon.youtube { background: #ff0000; }
+        .platform-icon.twitter { background: #1da1f2; }
+        .platform-icon.facebook { background: #1877f2; }
+
+        /* Amélioration du design des icônes dans le calendrier */
+        .platform-icon {
+            width: 100%;
+            aspect-ratio: 1;
+            min-width: 18px;
+            min-height: 18px;
+            max-width: 26px;
+            max-height: 26px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-sizing: border-box;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .platform-icon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        }
+
         .platform-toggle.active,
         .platform-toggle.selected {
             border-color: #1db954;
@@ -305,45 +372,60 @@
         }
 
         /* Styles pour les checkboxes de plateformes */
-        .platform-checkbox {
-            display: flex;
-            align-items: center;
-            padding: 12px 16px;
-            border-radius: 8px;
-            border: 2px solid #2a3441;
-            background: #111720;
-            transition: all 0.2s ease;
-            cursor: pointer;
-            position: relative;
+        .account-toggle:hover {
+            background: #4b5563;
+            transform: translateY(-1px);
         }
 
-        .platform-checkbox:hover:not(.published):not(.queued):not(.configured) {
-            border-color: #0085ff;
-            background: rgba(0, 133, 255, 0.1);
-        }
-
-        /* État coché - bordure verte */
-        .platform-checkbox.checked {
+        .account-toggle.selected {
             border-color: #1db954;
-            background: rgba(29, 185, 84, 0.1);
+            background: #1db954;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 0 0 2px #1db954;
         }
 
-        .platform-checkbox.published {
-            border-color: #4caf50;
-            background: rgba(76, 175, 80, 0.1);
-            cursor: not-allowed;
+        .account-toggle.selected::after {
+            content: '✓';
+            margin-left: 4px;
+            font-weight: bold;
         }
 
-        .platform-checkbox.queued {
-            border-color: #ffc107;
-            background: rgba(255, 193, 7, 0.1);
+        .account-toggle.configured {
+            opacity: 0.5;
             cursor: not-allowed;
+            background: #6b7280;
         }
 
-        .platform-checkbox.configured {
-            border-color: #ffd700;
-            background: rgba(255, 215, 0, 0.1);
-            cursor: not-allowed;
+        /* Couleurs spécifiques par plateforme pour la sélection */
+        .account-toggle[data-platform="insta"].selected {
+            border-color: #e1306c;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            box-shadow: 0 0 0 2px #e1306c;
+        }
+
+        .account-toggle[data-platform="youtube"].selected {
+            border-color: #ff0000;
+            background: #ff0000;
+            box-shadow: 0 0 0 2px #ff0000;
+        }
+
+        .account-toggle[data-platform="facebook"].selected {
+            border-color: #1877f2;
+            background: #1877f2;
+            box-shadow: 0 0 0 2px #1877f2;
+        }
+
+        .account-toggle[data-platform="twitter"].selected {
+            border-color: #1da1f2;
+            background: #1da1f2;
+            box-shadow: 0 0 0 2px #1da1f2;
+        }
+
+        .account-toggle[data-platform="tiktok"].selected {
+            border-color: #000000;
+            background: #000000;
+            box-shadow: 0 0 0 2px #ffffff;
         }
 
         .checkbox-container {
@@ -381,14 +463,22 @@
         }
 
         .platform-toggle .platform-icon {
-            width: 20px;
-            height: 20px;
+            width: 100%;
+            aspect-ratio: 1;
+            min-width: 20px;
+            min-height: 20px;
+            max-width: 28px;
+            max-height: 28px;
             border-radius: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.6rem;
-            font-weight: 600;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-sizing: border-box;
         }
 
         .platform-toggle {
@@ -562,6 +652,6 @@
         }
     </style>
 
-    <script src="script.js"></script>
+    <script src="calendar.js"></script>
 </body>
 </html>

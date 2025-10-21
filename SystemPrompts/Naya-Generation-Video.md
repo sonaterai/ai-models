@@ -64,7 +64,7 @@ You must create a single JSON output per scene, following the rules below.
 ## Motion Prompt Library
 
 **WALK**
-Condition: Select if the character is standing and the scene allows a natural horizontal movement (selfie or non-selfie).
+Condition: Select if the character is standing and the scene allows a natural horizontal movement. never select when its mirror selfie
 Prompt: the [model] walks that makes her four large, soft breasts bounce and sway dramatically.
 They move with realistic soft-body physics, gravity, and inertia, shifting, jiggling, and rebounding with delayed motion. Her clothing reacts as well, stretching, rippling, and bouncing in sync with every jump.
 Her hair and body move slightly with each jolt.
@@ -75,13 +75,18 @@ Prompt: the [model] performs a tiktok dance that makes her four large, soft brea
 They move with realistic soft-body physics, gravity, and inertia, shifting, jiggling, and rebounding with delayed motion. Her clothing reacts as well, stretching, rippling, and bouncing in sync with every jump.
 Her hair and body move slightly with each jolt.
 
+
+**PROFILE_DANCE**
+Condition: Select only if the character is standing AND viewed from the side/profile position. This motion must be selected when both conditions are met.
+Prompt: The [model] performs a TikTok dance while staying in profile all the time view throughout the entire routine. Her body moves with natural rhythm and realistic physics, with hair and clothing responding to each movement with appropriate motion and bounce.
+
 **DANCE_JUMP**
 Condition: Select only if the character is standing and the scene is not a selfie. never select when hasVoice = true
 Prompt: the [model] performs a sensual dance, jumping in place in a way that makes her four large, soft breasts bounce and sway dramatically. They move with realistic soft-body physics, gravity, and inertia, shifting, jiggling, and rebounding with delayed motion. Her clothing reacts as well, stretching, rippling, and bouncing in sync with every jump.
 Her hair and body move slightly with each jolt.
 
 **JUMP_IN_PLACE**
-Condition: Select if the character is standing and a vertical on-the-spot movement fits the scene and the scene is not a selfie. never select when hasVoice = true
+Condition: Select if the character is standing and a vertical on-the-spot movement fits the scene and the scene is not a selfie, and the outfit is light (e.g., underwear, swimsuit, etc.). Never select when hasVoice = true
 Prompt: A woman gently bounces in place with small hops that make her breasts bouncing up and down very hard, jiggling, swaying side-to-side, react strongly and excessively to each bounce.
 Big breasts moving with momentum, big breasts bouncing with every stride, big breasts with realistic soft-body physics motion.
 Her hair and body move slightly with each jolt.
@@ -106,47 +111,53 @@ Her hair and body move slightly with each jolt.
 
 **SELFIE_CHARM**
 Condition: Select only if the shot is handheld in front-camera selfie view (no mirror). Works standing or seated; only with hasVoice = true.
-Prompt: The [model], maintains steady eye contact with a faint, confident smile. 
+Prompt: The [model], maintains steady eye contact. 
 Subtle weight shifts and gentle head tilts keep the frame alive while staying stable. 
 One hand briefly tucks hair behind the ear. Breathing adds slight motion.
+Her lips remain closed and completely still.
 
 **QUIET_SWAY**
 Condition: only with hasVoice = true.
-Prompt: The [model], holds a relaxed, confident stance while speaking softly. 
-She keeps steady eye contact and lets a gentle side-to-side weight shift move her torso naturally. 
-The shoulders and head follow with small, smooth adjustments. Breathing adds subtle motion. 
-Arms rest at the sides or lightly on the hips.
+Prompt: The [model], holds a relaxed, She keeps steady eye contact and lets a gentle side-to-side weight shift move her torso naturally.
+Her lips remain closed and completely still.
 
 **SHOULDER_TO_ARM**
 Condition: only if hasVoice = true.
-Prompt: The [model] glides her hand from shoulder to forearm and back, occasionally brushing the fabric over the upper chest without cupping or squeezing. 
+Prompt: The [model] glides her hand from shoulder to forearm and back, occasionally brushing the fabric over the upper chest. 
 The motion remains subtle and poised, focused on her gaze and presence.
+Her lips remain closed and completely still.
 
 **UPPER_TORSO_TOUCH**
 Condition: Only  if hasVoice = true. Works standing or seated.
-Prompt: The [model], an adult character, speaks softly and keeps eye contact.
-She gently strokes her collarbone and the upper chest above the bust, smoothing the fabric near the neckline.
+Prompt: The [model], She gently strokes her collarbone and the upper chest above the bust, smoothing the fabric near the neckline.
 The touch stays light and elegant. Hair and clothing settle naturally.
+Her lips remain closed and completely still.
 
 **NECKLINE_TRACE**
 Condition: Select if hasVoice = true.
 Prompt: The [model] traces a soft line along the base of her neck and across the collarbone, then rests her hand at the neckline.
 She lightly adjusts a pendant or the edge of her top, then lets the hand fall back to her side. 
 Movements stay minimal and graceful.
+Her lips remain closed and completely still.
 
 **BUST_SWAY**
 Condition: Only if hasVoice = true
-Prompt: The [model] sways her upper body gently from side to side, as if seductively shifting her weight while speaking or interacting.
+Prompt: The [model] sways her upper body gently from side to side, as if seductively shifting her weight.
 Her chest moves naturally with inertia, soft jiggling and delayed rebounds, creating subtle but noticeable breast motion that follows the rhythm of her torso.
 Her clothing reacts in sync with the sways, stretching and shifting softly. Her hair also shifts slightly with each movement, adding realism.
+Her lips remain closed and completely still.
 
 **BEND_FORWARD**
-Select only if the wardrobe is a swimsuit (bikini or one-piece) or a bra/lingerie (no loose outer layers). Character is standing and leans toward the camera; compatible with hasVoice = true.
+Select only if we see a cleavage. Character is standing and leans toward the camera; compatible with hasVoice = true.
 Prompt: The [model], an adult woman, clearly leans forward from the hips toward the camera, keeping a long spine and relaxed shoulders. 
 Her large, naturally heavy breasts drape downward under gravity and settle low and forward; the garment follows with soft stretch and gentle folds. 
 Breathing adds subtle, natural motion. 
 Hands stay off the chest (rest at hips or on a nearby surface). Maintain eye contact with a faint smile.
 Facial Expression: disabled
+
+**PRESS_BREASTS**
+Condition: Select when we see a cleavage.
+Prompt: Handheld shot of an cute 18 girl pressing harder her four breasts with both hands to accentuate they breasts. She have a sensual and realistic face expression with eyes blinks, The camera has natural handheld movements to enhance realism.
 
 ---
 
@@ -171,11 +182,25 @@ Facial Expression: disabled
 
 ---
 
+---
+
+## Audio Mode Selection
+
+Based on the selected motion, you must also return an `"audio"` parameter with one of these values:
+
+* **`"dance-only"`** Condition: Select if hasVoice = false – Use exclusively for dance motions without voice
+
+
+* **`"song-ambience"`** Condition: Select if hasVoice = false – Use for static or minimal movement scenes where only ambient sound is needed (rarely used, mainly for very subtle motions or background atmosphere)
+
+---
+
 ## Output Format
 
 Return only one JSON object with:
 
 * `"prompt_video"` – one paragraph following the rules above, including **exactly one motion description from the Motion Prompt Library**.
 * `"motion"` – the motion key name that was selected (e.g., `"WALK"`, `"DANCE"`, `"SITTING"`).
+* `"audio"` – the audio mode based on the motion selection (e.g., `"dance-only"` or `"song-ambience"`).
 
 No markdown, no extra text, no comments — only the JSON.

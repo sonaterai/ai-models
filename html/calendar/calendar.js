@@ -1,29 +1,119 @@
-// Configuration des plateformes
+// Liste de descriptions aléatoires pour Facebook, Instagram et Twitter
+const RANDOM_DESCRIPTIONS_FB_INSTA = [
+    "Feeling a little lonely tonight… maybe you should say hi in my bio 🤍",
+    "Ever met someone who feels just like you? Maybe it's me… bio 💫",
+    "Sometimes I just want someone to talk to… find me in my bio 💋",
+    "Not looking for much… just someone real. You'll find me in my bio 🤍",
+    "It gets quiet sometimes… come keep me company in my bio 🌙",
+    "I'm not sure what I'm looking for… but maybe it's you. Tap my bio 🖤",
+    "It's one of those nights where I wish someone understood… bio 💭",
+    "I don't need perfect, just real. Come talk to me — bio 🤫",
+    "Feeling a little lost in this world… maybe you are too. Bio 💌",
+    "If you've ever felt alone too… maybe we should talk. Bio 💞",
+    "Feeling lonely? Come see me properly — click my bio 🤫",
+    "Can't stop looking? There's way more waiting in my bio 💋",
+    "You like what you see? Unlock the rest — tap my bio 🖤",
+    "Just imagine what's waiting… then click my bio 😈",
+    "Don't just scroll… go deeper — bio's got it 😉",
+    "Caught your attention? Keep going — bio's next 🔥",
+    "The real thing's waiting — right here in my bio 💋",
+    "Want a closer look? It's all unlocked in my bio 🤭",
+    "Too hot for here… find the rest in my bio 😏",
+    "You've only seen the preview — click bio for the full thing 👀",
+    "You weren't supposed to see this… now check my bio 🤫",
+    "Don't get too curious… unless you're ready to tap my bio 😈",
+    "I wasn't going to share this, but… it's in my bio now 👀",
+    "Once you look, you won't stop. Bio's your next step 💋",
+    "They said I should keep it private… I didn't. Check my bio 😏",
+    "You're already thinking about it. Go see my bio 🖤",
+    "I only show this side to the ones who dare — bio 🔥",
+    "Careful — what's in my bio might stay on your mind 🤭",
+    "You'll never guess what I left for you — click my bio 👁️‍🗨️",
+    "This isn't even the best part… bio's got what you really want 😌",
+    "Think you've seen everything? You haven't. Bio 🤫",
+    "Something about me doesn't fit the rules… find out in my bio 👀",
+    "Not everything about me is… normal. See for yourself in my bio 💋",
+    "They said I was different — they were right. Check my bio 😈",
+    "What makes me unique can't be shown here… but my bio knows 🖤",
+    "There's a reason people can't stop talking about me — see why in my bio 😏",
+    "I'm not like the others — you'll understand why in my bio 🔥",
+    "Too unreal to explain… too real to ignore. Click bio 🤭",
+    "One look and you'll get it… bio 👁️",
+    "If you think I'm different now… wait till you see my bio 😉"
+];
+
+// Hashtags spécifiques pour Twitter
+const TWITTER_HASHTAGS = "#TooHotToPost #LinkInBio #WhatYouMissed #SecretContent #LateNightDrop";
+
+// Configuration des comptes avec noms conviviaux et catégories
+const PLATFORM_ACCOUNTS = {
+    insta: [
+        { id: "cmf1890f300phqg0yz50inb4m", name: "Luna - Principal", color: "insta" },
+        { id: "cmf1hlyle011kqg0y1vfvg4cj", name: "Luna - Backup", color: "insta" }
+    ],
+    twitter: [
+        { id: "cmfbl88le01nmqg0yqy4iuysq", name: "Twitter Principal", color: "twitter" }
+    ],
+    facebook: [
+        { id: "cmfce1kif00f3qg0yfv4cda1u", name: "Facebook Principal", color: "facebook" }
+    ],
+    tiktok: [
+        { id: "cmf195nna00qbqg0y4nnbev7c", name: "TikTok Principal", color: "tiktok" }
+    ],
+    youtube: [
+        { id: "cmf189odc00pkqg0y7pbp9ir1", name: "YouTube Principal", color: "youtube" }
+    ]
+};
+
+// Catégories de plateformes
+const PLATFORM_CATEGORIES = {
+    HOT: {
+        label: '🔥 HOT',
+        color: 'bg-red-600 hover:bg-red-700',
+        platforms: ['insta', 'twitter']
+    },
+    SOFT: {
+        label: '💫 SOFT', 
+        color: 'bg-purple-600 hover:bg-purple-700',
+        platforms: ['facebook', 'tiktok']
+    },
+    SAFE: {
+        label: '✅ SAFE',
+        color: 'bg-green-600 hover:bg-green-700', 
+        platforms: ['youtube']
+    }
+};
+
+// Configuration des plateformes (pour compatibilité)
 const PLATFORMS = {
     insta: { label: 'Instagram', icon: 'IG', color: 'insta' },
     tiktok: { label: 'TikTok', icon: 'TT', color: 'tiktok' },
-    youtube: { label: 'YouTube', icon: 'YT', color: 'youtube' }
+    youtube: { label: 'YouTube', icon: 'YT', color: 'youtube' },
+    twitter: { label: 'Twitter/X', icon: 'X', color: 'twitter' },
+    facebook: { label: 'Facebook', icon: 'FB', color: 'facebook' }
 };
 
 // Configuration
+// Test url 'https://aiexotic.app.n8n.cloud/webhook-test/4d587022-3c80-4844-a678-e216c764f1e7'
 const CONFIG = {
-    url_webhook: 'https://aiexotic.app.n8n.cloud/webhook-test/4d587022-3c80-4844-a678-e216c764f1e7'
+    url_webhook: 'https://aiexotic.app.n8n.cloud/webhook/4d587022-3c80-4844-a678-e216c764f1e7'
 };
 
 const testVideos = "https://storage.googleapis.com/1019uploads/dba91c1d-4568-46a8-a5c4-270ae6f98e2b.mp4";
 
 // Batch main name basé sur la date et heure actuelles
 const now = new Date();
-// {{ $('setJsonBatch').item.json.mainBatchId }}
-const BATCH_MAIN_NAME = "08-31-18h47";
+// 08-31-18h47
+const BATCH_MAIN_NAME = "{{ $('setJsonBatch').item.json.mainBatchId }}";
 
 // Posts existants à charger automatiquement (null si aucun)
-// {{ JSON.stringify($json.posts) }}
-const EXISTING_POSTS = null; // Remplacez par votre array de posts JSON
+// null
+const EXISTING_POSTS = {{ JSON.stringify($json.posts) }}; //  - Remplacez par votre array de posts JSON
 
 // Données de test (à remplacer par vos vraies données)
-// {{ JSON.stringify($('setJsonBatch').item.json.SAMPLE_BATCHES) }}
-const SAMPLE_BATCHES = [
+// 
+/*
+[
     {
         batchId: "batch_1",
         title: "Batch Lifestyle",
@@ -64,6 +154,8 @@ const SAMPLE_BATCHES = [
         ]
     }
 ];
+*/
+const SAMPLE_BATCHES = {{ JSON.stringify($('setJsonBatch').item.json.SAMPLE_BATCHES) }}; // 
 
 // Variables globales
 let currentDate = new Date();
@@ -75,7 +167,9 @@ let currentBatchIndex = 0;
 let scheduledPosts = {};
 let availableBatches = [];
 let usedBatches = {}; // { "dateKey-timeSlot": ["batchId1", "batchId2"] }
-let selectedPlatforms = []; // Plateformes sélectionnées dans la modal
+let selectedAccounts = []; // Comptes sélectionnés dans la modal (format: {platformId, accountId, accountName})
+let timeSlotCache = {}; // Cache pour les heures aléatoires par date et timeSlot
+let postUUIDs = {}; // Cache pour les UUID des posts par dateKey-timeSlot-platformId
 
 // Nouvelles variables pour l'état du calendrier
 let calendarState = {
@@ -90,11 +184,32 @@ let existingPosts = {}; // Posts déjà publiés ou en queue
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
+// Fonction pour générer un UUID v4
+function generateUUID() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c == 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
+
 function showToast(message) {
     const toast = $('#toast');
     toast.textContent = message;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// Trim a description to a maximum length without cutting the last word (used for YouTube)
+function trimDescriptionForYouTube(text, maxLength = 100) {
+    if (!text) return text;
+    if (text.length <= maxLength) return text;
+    let trimmed = text.slice(0, maxLength);
+    const lastSpace = trimmed.lastIndexOf(' ');
+    if (lastSpace > 0) {
+        trimmed = trimmed.slice(0, lastSpace);
+    }
+    return trimmed.trim();
 }
 
 function formatDate(date) {
@@ -152,6 +267,8 @@ function loadExistingPosts(postsData) {
         if (post.integration?.providerIdentifier) {
             if (post.integration.providerIdentifier.includes('tiktok')) platformId = 'tiktok';
             else if (post.integration.providerIdentifier.includes('youtube')) platformId = 'youtube';
+            else if (post.integration.providerIdentifier === 'facebook') platformId = 'facebook';
+            else if (post.integration.providerIdentifier === 'x') platformId = 'twitter';
         }
         
         // Initialiser la structure si nécessaire
@@ -204,24 +321,39 @@ function renderTodaySlots() {
     
     todaySlots.innerHTML = timeSlots.map(slot => {
         const platforms = Object.keys(PLATFORMS).map(platformId => {
-            const isScheduled = scheduledPosts[dateKey]?.[slot]?.[platformId];
-            const existingPost = existingPosts[dateKey]?.[slot]?.[platformId];
+            // Vérifier tous les comptes de cette plateforme
+            const accounts = PLATFORM_ACCOUNTS[platformId] || [];
+            let hasScheduled = false;
+            let hasExisting = false;
+            let existingState = null;
+            
+            accounts.forEach(account => {
+                const accountKey = `${platformId}_${account.id}`;
+                if (scheduledPosts[dateKey]?.[slot]?.[accountKey]) {
+                    hasScheduled = true;
+                }
+                if (existingPosts[dateKey]?.[slot]?.[accountKey]) {
+                    hasExisting = true;
+                    existingState = existingPosts[dateKey][slot][accountKey].state;
+                }
+            });
             
             let classes = `platform-icon ${PLATFORMS[platformId].color}`;
             let clickHandler = `openVideoModal('${dateKey}', '${slot}', '${platformId}')`;
             let title = PLATFORMS[platformId].label;
             
-            if (existingPost) {
-                if (existingPost.state === 'PUBLISHED') {
+            if (hasExisting) {
+                if (existingState === 'PUBLISHED') {
                     classes += ' published';
                     clickHandler = `showPostDetails('${dateKey}', '${slot}', '${platformId}')`;
-                    title += ' - PUBLIÉ (non modifiable)';
-                } else if (existingPost.state === 'QUEUE') {
+                    title += ' - PUBLIÉ ✅';
+                } else if (existingState === 'QUEUE') {
                     classes += ' queued';
-                    title += ' - EN ATTENTE (modifiable)';
+                    title += ' - EN ATTENTE ⏳';
                 }
-            } else if (isScheduled) {
+            } else if (hasScheduled) {
                 classes += ' scheduled';
+                title += ' - PROGRAMMÉ ✓';
             }
             
             return `<div class="${classes}" 
@@ -274,7 +406,10 @@ function renderCalendar() {
         
         const timeSlots = ['matin', 'midi', 'soir'].map(slot => {
             const platforms = Object.keys(PLATFORMS).map(platformId => {
-                const isScheduled = scheduledPosts[dateKey]?.[slot]?.[platformId];
+                // Vérifier s'il y a des comptes programmés pour cette plateforme
+                const hasScheduledAccounts = Object.keys(scheduledPosts[dateKey]?.[slot] || {}).some(accountKey => 
+                    accountKey.startsWith(platformId + '_')
+                );
                 const existingPost = existingPosts[dateKey]?.[slot]?.[platformId];
                 
                 // Vérifier si c'est un jour passé
@@ -301,7 +436,7 @@ function renderCalendar() {
                         classes += ' queued';
                         title += ' - EN ATTENTE';
                     }
-                } else if (isScheduled) {
+                } else if (hasScheduledAccounts) {
                     classes += ' scheduled';
                     clickHandler = `openVideoModal('${dateKey}', '${slot}', '${platformId}')`;
                 } else {
@@ -427,12 +562,8 @@ function openVideoModal(dateKey, timeSlot, platformId) {
     
     selectedSlot = { dateKey, timeSlot }; // Supprimer platformId car on sélectionne plusieurs plateformes
     
-    // Initialiser les plateformes sélectionnées (toutes les plateformes libres par défaut)
-    selectedPlatforms = Object.keys(PLATFORMS).filter(pId => {
-        const hasExisting = existingPosts[dateKey]?.[timeSlot]?.[pId];
-        const isScheduled = scheduledPosts[dateKey]?.[timeSlot]?.[pId];
-        return !hasExisting && !isScheduled; // Seulement les plateformes libres
-    });
+    // Initialiser les comptes sélectionnés (aucun par défaut)
+    selectedAccounts = [];
     
     // Reset des sélections
     selectedVideoId = null;
@@ -465,47 +596,119 @@ function openVideoModal(dateKey, timeSlot, platformId) {
     
     $('#videoModal').classList.remove('hidden');
     
-    // Démarrer l'autoplay après un court délai
-    setTimeout(() => {
-        playAllVideos();
-    }, 300);
+    // Plus d'autoplay automatique
 }
 
 function renderPlatformSelector() {
     const selector = $('#platformSelector');
-    selector.innerHTML = Object.keys(PLATFORMS).map(platformId => {
+    
+    // Boutons de catégories
+    const categoryButtons = Object.keys(PLATFORM_CATEGORIES).map(categoryKey => {
+        const category = PLATFORM_CATEGORIES[categoryKey];
+        return `
+            <button class="category-btn ${category.color} text-white px-4 py-2 rounded-lg text-sm font-medium transition-all"
+                    onclick="selectCategory('${categoryKey}')">
+                ${category.label}
+            </button>
+        `;
+    }).join('');
+    
+    // Comptes individuels organisés par plateforme
+    const accountsHtml = Object.keys(PLATFORM_ACCOUNTS).map(platformId => {
         const platform = PLATFORMS[platformId];
-        const hasExistingPost = existingPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[platformId];
-        const isScheduled = scheduledPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[platformId];
-        const isSelected = selectedPlatforms.includes(platformId);
+        const accounts = PLATFORM_ACCOUNTS[platformId];
         
-        // Désactiver si déjà programmé ou existant
-        const isDisabled = hasExistingPost || isScheduled;
+        const accountsButtons = accounts.map(account => {
+            const hasExistingPost = existingPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[`${platformId}_${account.id}`];
+            const isScheduled = scheduledPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[`${platformId}_${account.id}`];
+            const isSelected = selectedAccounts.some(acc => acc.platformId === platformId && acc.accountId === account.id);
+            
+            // Désactiver si déjà programmé ou existant
+            const isDisabled = hasExistingPost || isScheduled;
+            
+            return `
+                <div class="account-toggle ${isSelected ? 'selected' : ''} ${isDisabled ? 'configured' : ''}" 
+                     data-platform="${platformId}"
+                     onclick="${isDisabled ? '' : `toggleAccount('${platformId}', '${account.id}', '${account.name}')`}">
+                    <div class="platform-icon ${platform.color}">${platform.icon}</div>
+                    <span class="text-sm">${account.name}</span>
+                </div>
+            `;
+        }).join('');
         
         return `
-            <div class="platform-toggle ${isSelected ? 'selected' : ''} ${isDisabled ? 'configured' : ''}" 
-                 onclick="${isDisabled ? '' : `togglePlatform('${platformId}')`}">
-                <div class="platform-icon ${platform.color}">${platform.icon}</div>
-                <span>${platform.label}</span>
+            <div class="platform-group">
+                <div class="accounts-grid">
+                    ${accountsButtons}
+                </div>
             </div>
         `;
     }).join('');
+    
+    selector.innerHTML = `
+        <div class="selection-section">
+            <div class="section-title">Sélection rapide par catégorie</div>
+            <div class="category-buttons">
+                ${categoryButtons}
+            </div>
+        </div>
+        <div class="selection-section">
+            <div class="platforms-grid">
+                ${accountsHtml}
+            </div>
+        </div>
+    `;
 }
 
-function togglePlatform(platformId) {
-    const hasExistingPost = existingPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[platformId];
-    const isScheduled = scheduledPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[platformId];
+// Nouvelle fonction pour sélectionner une catégorie
+function selectCategory(categoryKey) {
+    const category = PLATFORM_CATEGORIES[categoryKey];
     
-    // Ne pas permettre de toggle les plateformes avec posts existants ou programmés
+    // Désélectionner tous les comptes actuels
+    selectedAccounts = [];
+    
+    // Sélectionner tous les comptes des plateformes de cette catégorie
+    category.platforms.forEach(platformId => {
+        const accounts = PLATFORM_ACCOUNTS[platformId];
+        accounts.forEach(account => {
+            const hasExistingPost = existingPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[`${platformId}_${account.id}`];
+            const isScheduled = scheduledPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[`${platformId}_${account.id}`];
+            
+            // Ajouter seulement si pas déjà programmé
+            if (!hasExistingPost && !isScheduled) {
+                selectedAccounts.push({
+                    platformId: platformId,
+                    accountId: account.id,
+                    accountName: account.name
+                });
+            }
+        });
+    });
+    
+    renderPlatformSelector();
+    updateSelectionInfo();
+    showToast(`Catégorie ${category.label} sélectionnée`);
+}
+
+// Nouvelle fonction pour toggle un compte individuel
+function toggleAccount(platformId, accountId, accountName) {
+    const hasExistingPost = existingPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[`${platformId}_${accountId}`];
+    const isScheduled = scheduledPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[`${platformId}_${accountId}`];
+    
+    // Ne pas permettre de toggle les comptes avec posts existants ou programmés
     if (hasExistingPost || isScheduled) {
         return;
     }
     
-    const index = selectedPlatforms.indexOf(platformId);
+    const index = selectedAccounts.findIndex(acc => acc.platformId === platformId && acc.accountId === accountId);
     if (index === -1) {
-        selectedPlatforms.push(platformId);
+        selectedAccounts.push({
+            platformId: platformId,
+            accountId: accountId,
+            accountName: accountName
+        });
     } else {
-        selectedPlatforms.splice(index, 1);
+        selectedAccounts.splice(index, 1);
     }
     
     renderPlatformSelector();
@@ -528,18 +731,28 @@ function renderVideoGrid() {
     
     grid.innerHTML = batch.videos.map(video => {
         const isSelected = selectedVideoId === video.id;
+        const motionDisplay = video.motion ? `<div class="absolute top-1 left-1 bg-purple-600 text-white text-xs px-2 py-1 rounded-md font-semibold">${video.motion}</div>` : '';
+        
+        // Vérifier si cette vidéo est déjà utilisée pour les comptes sélectionnés
+        const isVideoUsedForSelectedAccounts = selectedAccounts.some(account => {
+            return isVideoUsedForAccount(video.id, account.platformId, account.accountId);
+        });
+        
+        const isDisabled = isVideoUsedForSelectedAccounts;
         
         return `
-            <div class="bg-gray-800 border border-gray-600 rounded-lg overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:border-primary flex flex-col video-card ${isSelected ? 'selected' : ''}" data-video-id="${video.id}" style="height: calc(100% - 16px); flex-shrink: 0; aspect-ratio: 9/16;">
+            <div class="bg-gray-800 border border-gray-600 rounded-lg overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:border-primary flex flex-col video-card ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}" data-video-id="${video.id}" style="height: calc(100% - 16px); flex-shrink: 0; aspect-ratio: 9/16;">
                 <div class="relative bg-black overflow-hidden flex-1">
                     <video class="w-full h-full object-contain" controls preload="metadata">
                         <source src="${video.url}" type="video/mp4" />
                     </video>
+                    ${motionDisplay}
+                    ${isDisabled ? '<div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center"><span class="text-red-400 font-bold">UTILISÉE</span></div>' : ''}
                 </div>
                 <div class="p-0" style="height: 32px;">
-                    <button class="w-full h-full bg-primary hover:bg-primary-600 text-white text-xs font-medium select-btn ${isSelected ? 'selected' : ''}" 
-                            onclick="selectVideo('${video.id}')">
-                        ${isSelected ? '✓ Sélectionnée' : 'Sélectionner'}
+                    <button class="w-full h-full ${isDisabled ? 'bg-gray-600 cursor-not-allowed' : 'bg-primary hover:bg-primary-600'} text-white text-xs font-medium select-btn ${isSelected ? 'selected' : ''}" 
+                            onclick="${isDisabled ? '' : `selectVideo('${video.id}')`}">
+                        ${isSelected ? '✓ Sélectionnée' : (isDisabled ? 'Déjà utilisée' : 'Sélectionner')}
                     </button>
                 </div>
             </div>
@@ -574,6 +787,16 @@ function renderDescriptionGrid() {
 }
 
 function selectVideo(videoId) {
+    // Vérifier si cette vidéo est déjà utilisée pour les comptes sélectionnés
+    const isVideoUsedForSelectedAccounts = selectedAccounts.some(account => {
+        return isVideoUsedForAccount(videoId, account.platformId, account.accountId);
+    });
+    
+    if (isVideoUsedForSelectedAccounts) {
+        showToast('Cette vidéo est déjà utilisée pour un des comptes sélectionnés', 'error');
+        return;
+    }
+    
     selectedVideoId = videoId;
     renderVideoGrid();
     updateSelectionInfo();
@@ -596,10 +819,11 @@ function updateSelectionInfo() {
     
     const batch = availableBatches[currentBatchIndex];
     const video = batch?.videos.find(v => v.id === selectedVideoId);
-    const platformCount = selectedPlatforms.length;
+    const accountCount = selectedAccounts.length;
     
-    if (video && platformCount > 0) {
-        info.textContent = `${video.title} → ${platformCount} plateforme(s)`;
+    if (video && accountCount > 0) {
+        const accountNames = selectedAccounts.map(acc => acc.accountName).join(', ');
+        info.textContent = `${video.title} → ${accountCount} compte(s): ${accountNames}`;
     } else {
         info.textContent = `${video?.title || 'Vidéo'} sélectionnée`;
     }
@@ -611,11 +835,11 @@ function updateSelectionInfo() {
 function checkAutoValidation() {
     // Vérifier si on a tout ce qu'il faut pour valider automatiquement
     const hasVideo = !!selectedVideoId;
-    const hasPlatform = selectedPlatforms.length > 0;
+    const hasAccount = selectedAccounts.length > 0;
     const customDesc = $('#customDescription').value.trim();
     const hasDescription = !!selectedDescriptionId || !!customDesc;
     
-    if (hasVideo && hasPlatform && hasDescription) {
+    if (hasVideo && hasAccount && hasDescription) {
         // Délai court pour éviter les validations trop rapides
         setTimeout(() => {
             const confirmBtn = $('#confirmSelection');
@@ -655,10 +879,7 @@ function changeBatch(direction) {
     renderDescriptionGrid();
     updateBatchNavigation();
     
-    // Relancer l'autoplay après changement de batch
-    setTimeout(() => {
-        playAllVideos();
-    }, 200);
+    // Plus d'autoplay après changement de batch
 }
 
 function closeModal() {
@@ -689,8 +910,8 @@ $('#confirmSelection').addEventListener('click', () => {
         return;
     }
     
-    if (selectedPlatforms.length === 0) {
-        showToast('Veuillez sélectionner au moins une plateforme');
+    if (selectedAccounts.length === 0) {
+        showToast('Veuillez sélectionner au moins un compte');
         return;
     }
     
@@ -729,7 +950,7 @@ $('#confirmSelection').addEventListener('click', () => {
         finalDescriptionTitle = description.title;
     }
     
-    // Sauvegarder pour toutes les plateformes sélectionnées
+    // Sauvegarder pour tous les comptes sélectionnés
     if (!scheduledPosts[selectedSlot.dateKey]) {
         scheduledPosts[selectedSlot.dateKey] = {};
     }
@@ -737,101 +958,97 @@ $('#confirmSelection').addEventListener('click', () => {
         scheduledPosts[selectedSlot.dateKey][selectedSlot.timeSlot] = {};
     }
     
-    selectedPlatforms.forEach(platformId => {
-        scheduledPosts[selectedSlot.dateKey][selectedSlot.timeSlot][platformId] = {
+    selectedAccounts.forEach(account => {
+        const accountKey = `${account.platformId}_${account.accountId}`;
+        // Appliquer la contrainte YouTube: description <= 100 caractères, en respectant les mots
+        const descForThisAccount = account.platformId === 'youtube'
+            ? trimDescriptionForYouTube(finalDescriptionText, 100)
+            : finalDescriptionText;
+        scheduledPosts[selectedSlot.dateKey][selectedSlot.timeSlot][accountKey] = {
+            platformId: account.platformId,
+            accountId: account.accountId,
+            accountName: account.accountName,
             videoId: selectedVideoId,
             videoUrl: video.url,
             batchId: batch.batchId,
             videoTitle: video.title,
+            videoMotion: video.motion,
             descriptionId: selectedDescriptionId,
             descriptionTitle: finalDescriptionTitle,
-            descriptionText: finalDescriptionText,
+            descriptionText: descForThisAccount,
             customDescription: customDesc
         };
     });
     
-    const platformNames = selectedPlatforms.map(id => PLATFORMS[id].label).join(', ');
-    showToast(`Post programmé pour ${platformNames} !`);
-    
-    // Vérifier si tous les batches sont maintenant épuisés
-    checkIfAllBatchesExhausted();
+    const accountNames = selectedAccounts.map(acc => acc.accountName).join(', ');
+    showToast(`Post programmé pour ${accountNames} !`);
     
     // Mettre à jour le bouton de validation
     updateValidateButton();
     
-    // Vérifier s'il reste des plateformes disponibles
-    const remainingPlatforms = Object.keys(PLATFORMS).filter(pId => {
-        const hasExisting = existingPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[pId];
-        const isScheduled = scheduledPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[pId];
-        return !hasExisting && !isScheduled;
+    // Vérifier s'il reste des comptes disponibles pour ce créneau
+    const remainingAccounts = [];
+    Object.keys(PLATFORM_ACCOUNTS).forEach(platformId => {
+        PLATFORM_ACCOUNTS[platformId].forEach(account => {
+            const accountKey = `${platformId}_${account.id}`;
+            const hasExisting = existingPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[accountKey];
+            const isScheduled = scheduledPosts[selectedSlot.dateKey]?.[selectedSlot.timeSlot]?.[accountKey];
+            
+            if (!hasExisting && !isScheduled) {
+                remainingAccounts.push({
+                    platformId: platformId,
+                    accountId: account.id,
+                    accountName: account.name
+                });
+            }
+        });
     });
     
-    if (remainingPlatforms.length > 0) {
-        // Auto-sélectionner les plateformes restantes
-        selectedPlatforms = remainingPlatforms;
-        
+    if (remainingAccounts.length > 0) {
         // Reset des sélections pour le prochain round
+        selectedAccounts = [];
         selectedVideoId = null;
         selectedDescriptionId = null;
         customDescriptionText = '';
         $('#customDescription').value = '';
         
-        // Re-render pour montrer les plateformes disponibles
+        // Re-render pour montrer les comptes disponibles
         renderPlatformSelector();
         renderVideoGrid();
         renderDescriptionGrid();
         updateSelectionInfo();
         
-        showToast(`${remainingPlatforms.length} plateforme(s) restante(s) disponible(s)`);
+        showToast(`${remainingAccounts.length} compte(s) restant(s) disponible(s)`);
     } else {
-        // Toutes les plateformes sont programmées, passer au créneau suivant
+        // Tous les comptes sont programmés pour ce créneau
+        // Passer au créneau suivant
         closeModal();
         goToNextSlot();
     }
 });
 
 function getAvailableBatches(dateKey, timeSlot) {
-    // Récupérer les batchs utilisés dans TOUS les créneaux de TOUTES les dates
-    const usedBatchIds = [];
-    
-    // Parcourir toutes les dates et tous les créneaux
-    Object.keys(scheduledPosts).forEach(date => {
-        Object.keys(scheduledPosts[date]).forEach(slot => {
-            // Ignorer le créneau actuel - on peut réutiliser les batchs du même créneau
-            if (!(date === dateKey && slot === timeSlot)) {
-                Object.values(scheduledPosts[date][slot]).forEach(platformData => {
-                    if (platformData.batchId && !usedBatchIds.includes(platformData.batchId)) {
-                        usedBatchIds.push(platformData.batchId);
-                    }
-                });
-            }
-        });
-    });
-    
-    return SAMPLE_BATCHES.filter(batch => !usedBatchIds.includes(batch.batchId));
+    // Tous les batches sont toujours disponibles - plus d'épuisement par batch
+    return SAMPLE_BATCHES || [];
 }
 
 function checkIfAllBatchesExhausted() {
-    // Vérifier si tous les batches sont épuisés globalement
-    const usedBatchIds = [];
-    
-    Object.keys(scheduledPosts).forEach(date => {
-        Object.keys(scheduledPosts[date]).forEach(slot => {
-            Object.values(scheduledPosts[date][slot]).forEach(platformData => {
-                if (platformData.batchId && !usedBatchIds.includes(platformData.batchId)) {
-                    usedBatchIds.push(platformData.batchId);
-                }
-            });
-        });
-    });
-    
-    // Si tous les batches sont utilisés, déclencher la modal de récap
-    if (usedBatchIds.length === SAMPLE_BATCHES.length) {
-        setTimeout(() => {
-            closeModal(); // Fermer la modal vidéo si ouverte
-            openSummaryModal(); // Ouvrir la modal de récap
-        }, 500);
-        return true;
+    // Plus d'épuisement automatique des batches - toujours disponibles
+    return false;
+}
+
+// Fonction pour vérifier si une vidéo est déjà utilisée pour un compte spécifique
+function isVideoUsedForAccount(videoId, platformId, accountId) {
+    // Parcourir tous les posts programmés
+    for (const dateKey in scheduledPosts) {
+        for (const timeSlot in scheduledPosts[dateKey]) {
+            const platformKey = `${platformId}_${accountId}`;
+            const post = scheduledPosts[dateKey][timeSlot][platformKey];
+            
+            if (post && post.videoId === videoId) {
+                return true;
+            }
+        }
     }
     
     return false;
@@ -934,10 +1151,12 @@ function renderScheduledPosts() {
                 postsByDate[dateKey][timeSlot] = [];
             }
             
-            Object.keys(scheduledPosts[dateKey][timeSlot]).forEach(platformId => {
-                const post = scheduledPosts[dateKey][timeSlot][platformId];
+            Object.keys(scheduledPosts[dateKey][timeSlot]).forEach(accountKey => {
+                const post = scheduledPosts[dateKey][timeSlot][accountKey];
+                // accountKey format: "insta_cmf1890f300phqg0yz50inb4m"
+                const platformId = post.platformId; // Utiliser le platformId du post (ex: "insta")
                 const platform = PLATFORMS[platformId];
-                const batch = SAMPLE_BATCHES.find(b => b.batchId === post.batchId);
+                const batch = SAMPLE_BATCHES ? SAMPLE_BATCHES.find(b => b.batchId === post.batchId) : null;
                 const video = batch?.videos.find(v => v.id === post.videoId);
                 
                 postsByDate[dateKey][timeSlot].push({
@@ -945,7 +1164,7 @@ function renderScheduledPosts() {
                     platform,
                     batch,
                     video,
-                    platformId
+                    platformId: accountKey // Garder la clé complète pour l'UUID
                 });
             });
         });
@@ -981,25 +1200,49 @@ function renderScheduledPosts() {
                         
                         <div class="flex gap-3 flex-wrap">`;
                 
-                posts.forEach(({ post, platform, batch, video }) => {
+                posts.forEach(({ post, platform, batch, video, platformId }) => {
+                    // Vérifier que platform existe
+                    if (!platform) {
+                        console.error('Platform undefined for platformId:', platformId);
+                        return;
+                    }
+                    // Récupérer ou générer l'UUID pour ce post spécifique
+                    const postKey = `${dateKey}-${timeSlot}-${platformId}`;
+                    if (!postUUIDs[postKey]) {
+                        postUUIDs[postKey] = generateUUID();
+                    }
+                    const postUUID = postUUIDs[postKey];
+                    
                     html += `
                         <div class="flex items-center gap-2 bg-gray-600 rounded-lg p-2">
-                            <!-- Vidéo miniature -->
+                            <!-- Vidéo miniature avec infos overlay -->
                             <div class="flex-shrink-0">
                                 <div class="relative bg-black overflow-hidden rounded" style="width: 200px; aspect-ratio: 9/16;">
                                     ${video ? `<video class="w-full h-full object-cover" preload="metadata">
                                         <source src="${video.url}" type="video/mp4" />
                                     </video>` : '<div class="w-full h-full bg-gray-700 flex items-center justify-center text-xs">❌</div>'}
+                                    
+                                    <!-- Overlay avec les informations -->
+                                    <div class="absolute top-2 left-2 flex flex-col gap-1">
+                                        <div class="flex items-center gap-1">
+                                            <div class="platform-icon ${platform.color} text-xs">${platform.icon}</div>
+                                            <span class="text-xs text-white bg-black bg-opacity-50 px-1 rounded">${platform.label}</span>
+                                        </div>
+                                        <div class="px-1 py-0.5 bg-primary text-white text-xs rounded">${post.batchId}</div>
+                                        <div class="px-1 py-0.5 bg-gray-500 text-white text-xs rounded font-mono" title="UUID: ${postUUID}">
+                                            ${postUUID}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Bouton supprimer -->
+                                    <div class="absolute top-2 right-2">
+                                        <button class="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded transition-colors"
+                                                onclick="removeScheduledPost('${dateKey}', '${timeSlot}', '${platformId}')"
+                                                title="Supprimer ce post">
+                                            ✕
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                            
-                            <!-- Platform et batch -->
-                            <div class="flex flex-col gap-1">
-                                <div class="flex items-center gap-1">
-                                    <div class="platform-icon ${platform.color} text-xs">${platform.icon}</div>
-                                    <span class="text-xs text-dark-text">${platform.label}</span>
-                                </div>
-                                <div class="px-1 py-0.5 bg-primary text-white text-xs rounded">${post.batchId}</div>
                             </div>
                         </div>`;
                 });
@@ -1018,6 +1261,45 @@ function renderScheduledPosts() {
     container.innerHTML = html || '<div class="text-center text-dark-muted py-4">Aucun post programmé</div>';
 }
 
+// Fonction pour supprimer un post programmé depuis le récapitulatif
+function removeScheduledPost(dateKey, timeSlot, accountKey) {
+    if (!scheduledPosts[dateKey] || !scheduledPosts[dateKey][timeSlot] || !scheduledPosts[dateKey][timeSlot][accountKey]) {
+        showToast('Post introuvable', 'error');
+        return;
+    }
+    
+    const post = scheduledPosts[dateKey][timeSlot][accountKey];
+    const platformName = PLATFORMS[post.platformId]?.label || 'Plateforme inconnue';
+    
+    if (confirm(`Êtes-vous sûr de vouloir supprimer ce post pour ${platformName} ?`)) {
+        // Supprimer le post
+        delete scheduledPosts[dateKey][timeSlot][accountKey];
+        
+        // Nettoyer les objets vides
+        if (Object.keys(scheduledPosts[dateKey][timeSlot]).length === 0) {
+            delete scheduledPosts[dateKey][timeSlot];
+        }
+        if (Object.keys(scheduledPosts[dateKey]).length === 0) {
+            delete scheduledPosts[dateKey];
+        }
+        
+        // Supprimer l'UUID associé
+        const postKey = `${dateKey}-${timeSlot}-${accountKey}`;
+        if (postUUIDs[postKey]) {
+            delete postUUIDs[postKey];
+        }
+        
+        // Mettre à jour l'affichage
+        renderScheduledPosts();
+        renderUnusedBatches();
+        updateValidateButton();
+        renderTodaySlots();
+        renderCalendar();
+        
+        showToast(`Post supprimé pour ${platformName}`);
+    }
+}
+
 function renderUnusedBatches() {
     const container = $('#unusedBatchesList');
     const usedBatchIds = new Set();
@@ -1031,7 +1313,7 @@ function renderUnusedBatches() {
         });
     });
     
-    const unusedBatches = SAMPLE_BATCHES.filter(batch => !usedBatchIds.has(batch.batchId));
+    const unusedBatches = SAMPLE_BATCHES ? SAMPLE_BATCHES.filter(batch => !usedBatchIds.has(batch.batchId)) : [];
     
     let html = '';
     unusedBatches.forEach(batch => {
@@ -1069,37 +1351,51 @@ function renderUnusedBatches() {
 }
 
 function generateRandomTimeForSlot(dateKey, timeSlot) {
+    // Créer une clé unique pour ce créneau
+    const cacheKey = `${dateKey}-${timeSlot}`;
+    
+    // Si on a déjà généré une heure pour ce créneau, la réutiliser
+    if (timeSlotCache[cacheKey]) {
+        const cachedTime = timeSlotCache[cacheKey];
+        const date = new Date(dateKey);
+        date.setHours(cachedTime.hour, cachedTime.minute, 0, 0);
+        return date.toISOString();
+    }
+    
     const date = new Date(dateKey);
     let minHour, maxHour;
     
-    // Définir les créneaux horaires
+    // Définir les nouveaux créneaux horaires (heure Paris)
     switch(timeSlot) {
         case 'matin':
-            minHour = 0;
-            maxHour = 8;
+            minHour = 9;
+            maxHour = 12;
             break;
         case 'midi':
-            minHour = 8;
-            maxHour = 16;
+            minHour = 13;
+            maxHour = 17;
             break;
         case 'soir':
-            minHour = 16;
-            maxHour = 24;
+            minHour = 18;
+            maxHour = 22;
             break;
         default:
-            minHour = 8;
-            maxHour = 16;
+            minHour = 13;
+            maxHour = 17;
     }
     
     // Générer heure et minute aléatoires
     const randomHour = Math.floor(Math.random() * (maxHour - minHour)) + minHour;
     const randomMinute = Math.floor(Math.random() * 60);
     
-    // Appliquer le décalage de -2h
-    const adjustedHour = randomHour - 2;
+    // Sauvegarder dans le cache
+    timeSlotCache[cacheKey] = {
+        hour: randomHour,
+        minute: randomMinute
+    };
     
-    // Créer la date avec l'heure ajustée
-    date.setHours(adjustedHour, randomMinute, 0, 0);
+    // Créer la date avec l'heure générée
+    date.setHours(randomHour, randomMinute, 0, 0);
     
     return date.toISOString();
 }
@@ -1111,21 +1407,45 @@ async function submitFinalSchedule() {
         
         Object.keys(scheduledPosts).forEach(dateKey => {
             Object.keys(scheduledPosts[dateKey]).forEach(timeSlot => {
-                Object.keys(scheduledPosts[dateKey][timeSlot]).forEach(platformId => {
-                    const post = scheduledPosts[dateKey][timeSlot][platformId];
+                Object.keys(scheduledPosts[dateKey][timeSlot]).forEach(accountKey => {
+                    const post = scheduledPosts[dateKey][timeSlot][accountKey];
+                    
+                    // Générer ou récupérer l'UUID pour ce post spécifique
+                    const postKey = `${dateKey}-${timeSlot}-${accountKey}`;
+                    if (!postUUIDs[postKey]) {
+                        postUUIDs[postKey] = generateUUID();
+                    }
+                    
+                    // Déterminer la description finale selon la plateforme
+                    let finalDescription = post.descriptionText;
+                    
+                    // Pour Facebook, Instagram et Twitter, utiliser une description aléatoire de la liste
+                    if (post.platformId === 'facebook' || post.platformId === 'insta' || post.platformId === 'twitter') {
+                        const randomIndex = Math.floor(Math.random() * RANDOM_DESCRIPTIONS_FB_INSTA.length);
+                        finalDescription = RANDOM_DESCRIPTIONS_FB_INSTA[randomIndex];
+                        
+                        // Pour Twitter, ajouter les hashtags spécifiques
+                        if (post.platformId === 'twitter') {
+                            finalDescription = finalDescription + '\n\n' + TWITTER_HASHTAGS;
+                        }
+                    }
                     
                     posts.push({
+                        postId: postUUIDs[postKey],
                         scheduled_at: generateRandomTimeForSlot(dateKey, timeSlot),
-                        platform: platformId,
+                        platform: post.platformId,
+                        accountId: post.accountId,
+                        accountName: post.accountName,
                         date: dateKey,
                         timeSlot: timeSlot,
                         videoId: post.videoId,
                         videoUrl: post.videoUrl,
                         videoTitle: post.videoTitle,
+                        videoMotion: post.videoMotion,
                         batchId: post.batchId,
                         descriptionId: post.descriptionId,
                         descriptionTitle: post.descriptionTitle,
-                        descriptionText: post.descriptionText
+                        descriptionText: finalDescription
                     });
                 });
             });
@@ -1152,11 +1472,62 @@ async function submitFinalSchedule() {
         // Avec mode no-cors, on ne peut pas vérifier response.ok
         // On assume que l'envoi s'est bien passé
         showToast('✅ Programmation envoyée avec succès !');
-        $('#summaryModal').classList.add('hidden');
-        // Optionnel: réinitialiser les données
-        // scheduledPosts = {};
-        // updateValidateButton();
-        // renderCalendar();
+        
+        // Bloquer la modal en mode "envoyé"
+        $('#confirmFinalSubmission').disabled = true;
+        $('#confirmFinalSubmission').textContent = '✅ Envoyé';
+        $('#confirmFinalSubmission').classList.add('bg-green-600');
+        $('#cancelSummary').disabled = true;
+        $('#closeSummaryModal').disabled = true;
+        
+        // Afficher un message de confirmation dans la modal
+        const summaryHeader = $('#summaryModal').querySelector('h2');
+        if (summaryHeader) {
+            summaryHeader.textContent = '✅ Programmation envoyée avec succès';
+            summaryHeader.classList.add('text-green-400');
+        }
+        
+        // Ajouter un bouton pour fermer et réinitialiser
+        const modalFooter = $('#summaryModal').querySelector('.flex.justify-end');
+        if (modalFooter && !modalFooter.querySelector('#resetButton')) {
+            modalFooter.innerHTML += `
+                <button id="resetButton" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg ml-2">
+                    Nouvelle programmation
+                </button>
+            `;
+            
+            // Ajouter l'event listener pour le reset
+            $('#resetButton').addEventListener('click', () => {
+                // Réinitialiser les données
+                scheduledPosts = {};
+                timeSlotCache = {};
+                postUUIDs = {};
+                
+                // Fermer la modal
+                $('#summaryModal').classList.add('hidden');
+                
+                // Réinitialiser les boutons
+                $('#confirmFinalSubmission').disabled = false;
+                $('#confirmFinalSubmission').textContent = 'Confirmer l\'envoi';
+                $('#confirmFinalSubmission').classList.remove('bg-green-600');
+                $('#cancelSummary').disabled = false;
+                $('#closeSummaryModal').disabled = false;
+                
+                // Réinitialiser le titre
+                if (summaryHeader) {
+                    summaryHeader.textContent = 'Récapitulatif de la programmation';
+                    summaryHeader.classList.remove('text-green-400');
+                }
+                
+                // Supprimer le bouton reset
+                const resetBtn = $('#resetButton');
+                if (resetBtn) resetBtn.remove();
+                
+                updateValidateButton();
+                renderCalendar();
+                renderTodaySlots();
+            });
+        }
     } catch (error) {
         console.error('Erreur lors de l\'envoi:', error);
         showToast('❌ Erreur lors de l\'envoi. Vérifiez la console.');

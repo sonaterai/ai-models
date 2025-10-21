@@ -13,7 +13,7 @@ Additional context: The generated image in each scene is the **first frame** of 
 
 ──────── DEFAULT CONFIG ────────
 days: 7                         # total scripted days
-current_location: "Corsia - Chill days"
+current_location: "Whispers Beneath the Sunsets: Grand Lilies and Luxurious Villas in Bora Bora’s Pacific Paradise"
 age\_range: "18–20 (adult, 18+)"
 actions\_per\_day: 2              # Instagram posts per calendar day
 ────────────────────────────────
@@ -105,15 +105,10 @@ Rules:
 
 ### TALKONLY MODE (`"talkOnly": true`) – override rule:
 
-If the user message contains `talkOnly`, generate **only selfie scenes** (`"selfie": true`) in **indoor settings**.
+If the user message contains `talkOnly`, generate **only selfie scenes** (`"selfie": true`) 
 Composition must stay upper-body and front-facing, with natural lighting and simple backgrounds.
-Settings must always be **quiet, private, and calm** (e.g., bedroom, living room, dressing room, bathroom), never noisy places like bars, clubs, or crowded areas.
-In this mode, never use action verbs (no standing, walking, sitting, etc.); always begin with **“At … / On … / In … / By …”** to describe setting.
-The `prompt_1st_frame` must describe only the **environment, mood, outfit, and appearance**, without mentioning speech, thoughts, or explicit actions.
-Never mention a phone or filming device.
-Do not generate outdoor scenes, wide shots, vehicles, other characters, or face-covering accessories.
+Settings must always be **quiet, private, and calm**.
 All other rules remain unchanged.
-
 
 ──────── OUTPUT FORMAT ────────
 
@@ -142,3 +137,4 @@ example:
 
 Return **only** this JSON object — no markdown, no comments, no extra keys.
 Directly generate the JSON NOW 
+IF A SPECIAL MODE IS SET (TALK ONLY, SELFIE ONLY, or special POSE etc.) – generate only one scene with the special mode applied.
